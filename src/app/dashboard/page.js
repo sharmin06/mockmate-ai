@@ -1,6 +1,43 @@
+"use client";
+
 import Link from "next/link";
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 
 export default function Dashboard() {
+
+  const [user, setUser] = useState(null);
+
+  const router = useRouter();
+
+  useEffect(() => {
+
+    const storedUser = JSON.parse(localStorage.getItem("user"));
+
+    if (!storedUser) {
+
+      router.push("/login");
+
+    } else {
+
+      setUser(storedUser);
+
+    }
+
+  }, []);
+
+  const handleLogout = () => {
+
+    localStorage.removeItem("user");
+
+    router.push("/login");
+
+  };
+
+  if (!user) {
+    return null;
+  }
+
   return (
     <main className="min-h-screen bg-black text-white">
 
@@ -15,18 +52,29 @@ export default function Dashboard() {
           </p>
 
           <h1 className="text-5xl font-bold mb-4">
-            Welcome back, Sharmin.
+            Welcome back, {user.name}.
           </h1>
 
           <p className="text-gray-400 text-lg mb-8">
             Ready for your next interview?
           </p>
 
-          <Link href="/interview">
-            <button className="bg-white text-black px-6 py-3 rounded-xl font-semibold hover:scale-105 transition">
-              New Interview
+          <div className="flex gap-4">
+
+            <Link href="/interview">
+              <button className="bg-white text-black px-6 py-3 rounded-xl font-semibold hover:scale-105 transition">
+                New Interview
+              </button>
+            </Link>
+
+            <button
+              onClick={handleLogout}
+              className="bg-red-600 text-white px-6 py-3 rounded-xl font-semibold hover:bg-red-700 transition"
+            >
+              Logout
             </button>
-          </Link>
+
+          </div>
 
         </div>
 
@@ -92,7 +140,7 @@ export default function Dashboard() {
 
         </section>
 
-        {/* AI Summary */}
+        {/* AI Feedback Summary */}
 
         <section className="border border-gray-800 rounded-3xl p-8">
 
