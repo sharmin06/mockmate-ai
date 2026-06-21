@@ -1,168 +1,222 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+
+/* -----------------------------
+   ROLE QUESTION BANK (10+ roles)
+------------------------------ */
+const QUESTION_BANK = {
+  "Frontend Developer": [
+    "Explain how the virtual DOM works in React.",
+    "What is the difference between useEffect and useLayoutEffect?",
+    "Build a responsive navbar using CSS Flexbox.",
+    "Coding: Implement a debounce function in JavaScript."
+  ],
+
+  "Backend Developer": [
+    "What is REST API and how does it work?",
+    "Explain middleware in Node.js.",
+    "How does database indexing improve performance?",
+    "Coding: Write an API endpoint to fetch user data."
+  ],
+
+  "Full Stack Developer": [
+    "Explain MERN stack architecture.",
+    "How does frontend communicate with backend?",
+    "How do you handle authentication in full-stack apps?",
+    "Coding: Build a simple CRUD API structure."
+  ],
+
+  "React Developer": [
+    "What is reconciliation in React?",
+    "Explain React hooks with examples.",
+    "What are controlled vs uncontrolled components?",
+    "Coding: Build a counter using useState."
+  ],
+
+  "Node.js Developer": [
+    "What is the event loop in Node.js?",
+    "Difference between synchronous and asynchronous code?",
+    "How does Express middleware chain work?",
+    "Coding: Create a simple Express server."
+  ],
+
+  "JavaScript Developer": [
+    "Explain closures in JavaScript.",
+    "Difference between var, let, const?",
+    "What is event delegation?",
+    "Coding: Reverse a string without built-in functions."
+  ],
+
+  "Python Developer": [
+    "What are Python decorators?",
+    "Difference between list and tuple?",
+    "Explain Python memory management.",
+    "Coding: Write a function to check palindrome."
+  ],
+
+  "Java Developer": [
+    "What is JVM and how does it work?",
+    "Difference between interface and abstract class?",
+    "Explain multithreading in Java.",
+    "Coding: Reverse a linked list (conceptual)."
+  ],
+
+  "AI/ML Engineer": [
+    "What is overfitting in ML?",
+    "Difference between supervised and unsupervised learning?",
+    "What is gradient descent?",
+    "Coding: Simple linear regression concept explanation."
+  ],
+
+  "Data Analyst": [
+    "What is data cleaning?",
+    "Difference between correlation and causation?",
+    "What is normalization in databases?",
+    "Coding: SQL query to find second highest salary."
+  ],
+
+  "DevOps Engineer": [
+    "What is CI/CD pipeline?",
+    "Difference between Docker and Kubernetes?",
+    "What is infrastructure as code?",
+    "Coding: Explain a basic deployment pipeline."
+  ]
+};
 
 export default function InterviewPage() {
+  const router = useRouter();
+
+  const roles = Object.keys(QUESTION_BANK);
+
   const [role, setRole] = useState("Frontend Developer");
-  const [currentQuestion, setCurrentQuestion] = useState(0);
-  const [answer, setAnswer] = useState("");
+  const [step, setStep] = useState(0);
+  const [messages, setMessages] = useState([]);
+  const [input, setInput] = useState("");
 
-  const questions = {
-    "Frontend Developer": [
-      "Tell me about yourself.",
-      "Why do you want to become a Frontend Developer?",
-      "Explain var, let and const.",
-      "How does Virtual DOM work in React?",
-      "Difference between useState and useEffect.",
-      "Explain event bubbling and event capturing.",
-      "Coding Question: Reverse a string.",
-      "Coding Question: Find the second largest element in an array.",
-      "How would you optimize a React application?",
-      "Tell me about a challenging project you worked on."
-    ],
+  /* Initialize first question */
+  useEffect(() => {
+    setMessages([
+      {
+        role: "ai",
+        text: `Great! You selected ${role}.\n\nLet's begin:\n\n👉 ${QUESTION_BANK[role][0]}`
+      }
+    ]);
+  }, [role]);
 
-    "Backend Developer": [
-      "Tell me about yourself.",
-      "Why Backend Development?",
-      "Difference between SQL and NoSQL.",
-      "Explain REST API and HTTP methods.",
-      "What is middleware?",
-      "Explain JWT authentication.",
-      "Coding Question: Find factorial of a number.",
-      "Coding Question: Find the largest element in an array.",
-      "How would you design a URL shortener?",
-      "How would you scale a server receiving 1M requests/minute?"
-    ],
+  const sendMessage = () => {
+    if (!input.trim()) return;
 
-    "AI Engineer": [
-      "Tell me about yourself.",
-      "Why are you interested in AI?",
-      "Explain supervised and unsupervised learning.",
-      "What is overfitting?",
-      "Explain gradient descent.",
-      "Difference between CNN and RNN.",
-      "Coding Question: Reverse a list in Python.",
-      "Coding Question: Find duplicate elements in an array.",
-      "Explain bias-variance tradeoff.",
-      "Describe an AI project you have built."
-    ]
-  };
+    const updatedMessages = [
+      ...messages,
+      { role: "user", text: input }
+    ];
 
-  const handleNext = () => {
-    if (currentQuestion < questions[role].length - 1) {
-      setCurrentQuestion(currentQuestion + 1);
-      setAnswer("");
+    const nextStep = step + 1;
+
+    let nextAIMessage = "Interview completed. Great job!";
+
+    if (QUESTION_BANK[role][nextStep]) {
+      nextAIMessage = QUESTION_BANK[role][nextStep];
     }
-  };
 
-  const handlePrevious = () => {
-    if (currentQuestion > 0) {
-      setCurrentQuestion(currentQuestion - 1);
-      setAnswer("");
-    }
-  };
+    setMessages([
+      ...updatedMessages,
+      { role: "ai", text: `👉 ${nextAIMessage}` }
+    ]);
 
-  const handleSubmitInterview = async () => {
-    const user = JSON.parse(localStorage.getItem("user"));
-
-    const response = await fetch("/api/interview", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        user_id: user.id,
-        role,
-        score: 85,
-        feedback: "Strong communication skills"
-      })
-    });
-
-    const data = await response.json();
-
-    alert(data.message);
+    setStep(nextStep);
+    setInput("");
   };
 
   return (
-    <main className="min-h-screen bg-black text-white flex items-center justify-center px-6">
-      <div className="max-w-4xl w-full border border-gray-800 rounded-3xl p-10">
+    <main className="min-h-screen bg-gradient-to-br from-black via-slate-950 to-indigo-950 text-white flex flex-col">
 
-        <h1 className="text-4xl font-bold mb-8">
-          Mock Interview
-        </h1>
+      {/* HEADER */}
+      <div className="border-b border-white/10 bg-white/5 backdrop-blur-xl">
+        <div className="max-w-5xl mx-auto px-6 py-4 flex justify-between items-center">
 
+          <h1 className="font-semibold">
+            AI Mock Interview
+          </h1>
+
+          <button
+            onClick={() => router.push("/dashboard")}
+            className="text-sm text-gray-400 hover:text-white"
+          >
+            Exit
+          </button>
+
+        </div>
+      </div>
+
+      {/* ROLE SELECTOR */}
+      <div className="max-w-3xl mx-auto px-6 mt-6">
         <select
           value={role}
           onChange={(e) => {
             setRole(e.target.value);
-            setCurrentQuestion(0);
+            setStep(0);
           }}
-          className="w-full bg-gray-900 border border-gray-700 rounded-xl p-4 mb-8"
+          className="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-white"
         >
-          <option>Frontend Developer</option>
-          <option>Backend Developer</option>
-          <option>AI Engineer</option>
+          {roles.map((r) => (
+            <option key={r} value={r} className="text-black">
+              {r}
+            </option>
+          ))}
         </select>
+      </div>
 
-        <div className="flex justify-between mb-4">
-          <p className="text-gray-400">
-            Question {currentQuestion + 1}/10
-          </p>
+      {/* CHAT AREA */}
+      <div className="flex-1 overflow-y-auto px-6 py-8">
+        <div className="max-w-3xl mx-auto space-y-5">
 
-          <div className="w-1/2 bg-gray-800 rounded-full h-2">
+          {messages.map((msg, i) => (
             <div
-              className="bg-purple-600 h-2 rounded-full"
-              style={{
-                width: `${((currentQuestion + 1) / 10) * 100}%`
-              }}
-            />
-          </div>
+              key={i}
+              className={`flex ${
+                msg.role === "user" ? "justify-end" : "justify-start"
+              }`}
+            >
+              <div
+                className={`px-5 py-4 rounded-2xl max-w-[80%] whitespace-pre-wrap text-sm ${
+                  msg.role === "user"
+                    ? "bg-blue-600"
+                    : "bg-white/5 border border-white/10 text-gray-200"
+                }`}
+              >
+                {msg.text}
+              </div>
+            </div>
+          ))}
+
         </div>
+      </div>
 
-        <div className="border border-gray-800 rounded-2xl p-8 mb-8">
+      {/* INPUT */}
+      <div className="border-t border-white/10 bg-black/40 backdrop-blur-xl">
+        <div className="max-w-3xl mx-auto px-6 py-4 flex gap-3">
 
-          <h2 className="text-2xl font-semibold mb-6">
-            {questions[role][currentQuestion]}
-          </h2>
-
-          <textarea
-            rows="6"
-            value={answer}
-            onChange={(e) => setAnswer(e.target.value)}
-            placeholder="Type your answer here..."
-            className="w-full bg-gray-900 border border-gray-700 rounded-xl p-4 outline-none"
+          <input
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            placeholder="Type your answer..."
+            className="flex-1 px-4 py-3 rounded-xl bg-white/5 border border-white/10 outline-none"
+            onKeyDown={(e) => e.key === "Enter" && sendMessage()}
           />
 
-        </div>
-
-        <div className="flex gap-4">
-
           <button
-            onClick={handlePrevious}
-            className="bg-gray-800 px-6 py-3 rounded-xl"
+            onClick={sendMessage}
+            className="px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-500 transition"
           >
-            Previous
+            Send
           </button>
 
-          <button
-            onClick={handleNext}
-            className="bg-purple-600 px-6 py-3 rounded-xl"
-          >
-            Next
-          </button>
-
-          {currentQuestion === 9 && (
-            <button
-              onClick={handleSubmitInterview}
-              className="bg-green-600 px-6 py-3 rounded-xl"
-            >
-              Submit Interview
-            </button>
-          )}
-
         </div>
-
       </div>
+
     </main>
   );
 }

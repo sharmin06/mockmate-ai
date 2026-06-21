@@ -1,38 +1,24 @@
 export default function Stats() {
+  const items = [
+    { label: "Roles", value: "10+" },
+    { label: "Questions", value: "50+" },
+    { label: "AI Feedback", value: "Real-time" },
+    { label: "Practice", value: "24/7" },
+  ];
+
   return (
-    <section className="py-20">
+    <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
 
-      <div className="max-w-5xl mx-auto grid md:grid-cols-3 text-center">
-
-        <div>
-          <h2 className="text-5xl font-bold text-blue-400">
-            10K+
-          </h2>
-          <p className="text-gray-400 mt-2">
-            Interviews Practiced
-          </p>
+      {items.map((item, i) => (
+        <div
+          key={i}
+          className="p-6 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-xl hover:scale-[1.02] transition"
+        >
+          <h3 className="text-2xl font-bold">{item.value}</h3>
+          <p className="text-gray-400 text-sm mt-1">{item.label}</p>
         </div>
+      ))}
 
-        <div>
-          <h2 className="text-5xl font-bold text-purple-400">
-            95%
-          </h2>
-          <p className="text-gray-400 mt-2">
-            User Satisfaction
-          </p>
-        </div>
-
-        <div>
-          <h2 className="text-5xl font-bold text-green-400">
-            24/7
-          </h2>
-          <p className="text-gray-400 mt-2">
-            AI Availability
-          </p>
-        </div>
-
-      </div>
-
-    </section>
+    </div>
   );
 }

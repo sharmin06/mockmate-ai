@@ -1,40 +1,63 @@
 export default function InterviewPreview() {
   return (
-    <section className="flex justify-center px-6 mb-24">
+    <div className="p-10 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-xl">
 
-      <div className="bg-gray-900 border border-gray-800 rounded-3xl p-8 w-full max-w-3xl shadow-2xl">
+      <h2 className="text-3xl font-bold">
+        Real-Time AI Interview Feedback Engine
+      </h2>
 
-        <h2 className="text-2xl font-bold mb-6">
-          Interview Analysis
-        </h2>
+      <p className="text-gray-400 mt-3">
+        Watch how AI evaluates, scores, and adapts to your answers in real-time.
+      </p>
+
+      <div className="mt-8 grid md:grid-cols-2 gap-8">
+
+        <div className="space-y-4">
+          <div className="p-4 rounded-xl bg-black/30 border border-white/10">
+            Frontend Developer Interview Session
+          </div>
+
+          <div className="text-gray-300 text-sm">
+            Question: Explain how React handles reconciliation.
+          </div>
+
+          <div className="text-green-400 text-sm">
+            AI Feedback: Strong answer with minor gaps in diffing logic.
+          </div>
+        </div>
 
         <div className="space-y-4">
 
-          <div>
-            <p>Communication</p>
-            <div className="bg-gray-700 rounded-full h-3">
-              <div className="bg-blue-500 h-3 rounded-full w-[85%]"></div>
-            </div>
-          </div>
+          <Progress label="Communication" value={85} />
+          <Progress label="Technical Depth" value={78} />
+          <Progress label="Confidence" value={92} />
 
-          <div>
-            <p>Technical Knowledge</p>
-            <div className="bg-gray-700 rounded-full h-3">
-              <div className="bg-purple-500 h-3 rounded-full w-[75%]"></div>
-            </div>
-          </div>
-
-          <div>
-            <p>Confidence</p>
-            <div className="bg-gray-700 rounded-full h-3">
-              <div className="bg-green-500 h-3 rounded-full w-[90%]"></div>
-            </div>
+          <div className="text-sm text-gray-400 mt-4">
+            Overall Score: <span className="text-white font-semibold">85%</span>
           </div>
 
         </div>
 
       </div>
 
-    </section>
+    </div>
+  );
+}
+
+function Progress({ label, value }) {
+  return (
+    <div>
+      <div className="flex justify-between text-sm text-gray-400">
+        <span>{label}</span>
+        <span>{value}%</span>
+      </div>
+
+      <div className="w-full h-2 bg-black/40 rounded-full mt-2">
+        <div
+          className="h-full bg-gradient-to-r from-blue-500 to-purple-500 rounded-full"
+          style={{ width: `${value}%` }}
+        />
+      </div>
+    </div>
   );
 }

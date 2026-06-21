@@ -1,173 +1,241 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
 export default function Dashboard() {
-
-  const [user, setUser] = useState(null);
-
   const router = useRouter();
 
-  useEffect(() => {
+  const [user, setUser] = useState(null);
+  const [interviews, setInterviews] = useState([]);
+  const [loading, setLoading] = useState(true);
 
-    const storedUser = JSON.parse(localStorage.getItem("user"));
+  useEffect(() => {
+    const storedUser = localStorage.getItem("mockmate_user");
 
     if (!storedUser) {
-
       router.push("/login");
-
-    } else {
-
-      setUser(storedUser);
-
+      return;
     }
 
+    const parsedUser = JSON.parse(storedUser);
+    setUser(parsedUser);
+
+    fetchInterviews(parsedUser.id);
   }, []);
 
-  const handleLogout = () => {
+  const fetchInterviews = async (userId) => {
+    try {
+      const res = await fetch(`/api/interviews?userId=${userId}`);
+      const data = await res.json();
 
-    localStorage.removeItem("user");
-
-    router.push("/login");
-
+      setInterviews(data.interviews || []);
+    } catch (err) {
+      console.log(err);
+    } finally {
+      setLoading(false);
+    }
   };
 
-  if (!user) {
-    return null;
+  const handleLogout = () => {
+    localStorage.removeItem("mockmate_user");
+    router.push("/login");
+  };
+
+  // metrics
+  const total = interviews.length;
+
+  const avgScore =
+    total > 0
+      ? Math.round(
+          interviews.reduce((acc, i) => acc + (i.overallScore || 0), 0) /
+            total
+        )
+      : 0;
+
+  const best = total
+    ? Math.max(...interviews.map((i) => i.overallScore || 0))
+    : 0;
+
+  const latest = interviews[0];
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center text-white bg-black">
+        Loading...
+      </div>
+    );
   }
 
   return (
-    <main className="min-h-screen bg-black text-white">
+    <main className="min-h-screen bg-gradient-to-br from-black via-slate-950 to-indigo-950 text-white">
 
-      <div className="max-w-5xl mx-auto px-8 py-12">
+      <div className="max-w-7xl mx-auto px-6 py-10">
 
-        {/* Header */}
+        {/* HEADER */}
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
 
-        <div className="mb-16">
+          <div>
+            <h1 className="text-3xl font-bold">
+              Welcome back, {user?.name}
+            </h1>
+            <p className="text-gray-400 mt-2">
+              AI-driven interview performance overview
+            </p>
+          </div>
 
-          <p className="text-purple-400 text-sm tracking-widest uppercase mb-3">
-            MockMate AI
-          </p>
+          <div className="flex gap-3">
 
-          <h1 className="text-5xl font-bold mb-4">
-            Welcome back, {user.name}.
-          </h1>
-
-          <p className="text-gray-400 text-lg mb-8">
-            Ready for your next interview?
-          </p>
-
-          <div className="flex gap-4">
-
-            <Link href="/interview">
-              <button className="bg-white text-black px-6 py-3 rounded-xl font-semibold hover:scale-105 transition">
-                New Interview
-              </button>
-            </Link>
+            <button
+              onClick={() => router.push("/interview")}
+              className="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 transition"
+            >
+              Start Interview
+            </button>
 
             <button
               onClick={handleLogout}
-              className="bg-red-600 text-white px-6 py-3 rounded-xl font-semibold hover:bg-red-700 transition"
+              className="px-5 py-2 rounded-xl bg-red-500/20 border border-red-500/40 text-red-300 hover:bg-red-500/30"
             >
               Logout
             </button>
 
           </div>
+        </div>
+
+        {/* ANALYTICS GRID */}
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mt-10">
+
+          <StatCard label="Total Interviews" value={total} />
+          <StatCard label="Average Score" value={`${avgScore}%`} />
+          <StatCard label="Best Score" value={`${best}%`} />
+          <StatCard label="Latest Score" value={`${latest?.overallScore || 0}%`} />
 
         </div>
 
-        {/* Recent Interviews */}
+        {/* AI INSIGHT SECTION */}
+        <div className="mt-10 p-6 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-xl">
 
-        <section className="border border-gray-800 rounded-3xl p-8 mb-8">
-
-          <h2 className="text-2xl font-semibold mb-8">
-            Recent Interviews
+          <h2 className="text-lg font-semibold mb-4">
+            AI Performance Insight
           </h2>
 
-          <div className="space-y-6">
+          {total === 0 ? (
+            <p className="text-gray-400">
+              Start your first interview to generate insights.
+            </p>
+          ) : (
+            <div className="space-y-2 text-sm text-gray-300">
 
-            <div className="flex justify-between">
-              <div>
-                <h3 className="font-medium">
-                  Frontend Developer
-                </h3>
+              {avgScore >= 75 && (
+                <p>🟢 Strong performance overall. You’re interview-ready.</p>
+              )}
 
-                <p className="text-gray-500 text-sm">
-                  Completed • 2 days ago
-                </p>
-              </div>
+              {avgScore < 75 && avgScore >= 50 && (
+                <p>🟡 Moderate performance. Focus on technical depth.</p>
+              )}
 
-              <span className="text-green-400">
-                Completed
-              </span>
+              {avgScore < 50 && (
+                <p>🔴 Needs improvement. Practice more mock interviews.</p>
+              )}
+
+              <p>
+                📊 Most recent interview score:{" "}
+                <span className="text-white">
+                  {latest?.overallScore || 0}%
+                </span>
+              </p>
+
             </div>
+          )}
+        </div>
 
-            <div className="flex justify-between">
-              <div>
-                <h3 className="font-medium">
-                  AI Engineer
-                </h3>
+        {/* SKILL BREAKDOWN (LATEST) */}
+        {latest && (
+          <div className="mt-10 p-6 rounded-2xl bg-white/5 border border-white/10">
 
-                <p className="text-gray-500 text-sm">
-                  Completed • 5 days ago
-                </p>
-              </div>
+            <h2 className="text-lg font-semibold mb-6">
+              Skill Breakdown (Latest Interview)
+            </h2>
 
-              <span className="text-green-400">
-                Completed
-              </span>
-            </div>
-
-            <div className="flex justify-between">
-              <div>
-                <h3 className="font-medium">
-                  Backend Developer
-                </h3>
-
-                <p className="text-gray-500 text-sm">
-                  Completed • 1 week ago
-                </p>
-              </div>
-
-              <span className="text-green-400">
-                Completed
-              </span>
-            </div>
+            <Skill label="Communication" value={latest.communicationScore} />
+            <Skill label="Technical Knowledge" value={latest.technicalScore} />
+            <Skill label="Confidence" value={latest.confidenceScore} />
 
           </div>
+        )}
 
-        </section>
+        {/* HISTORY */}
+        <div className="mt-10">
 
-        {/* AI Feedback Summary */}
-
-        <section className="border border-gray-800 rounded-3xl p-8">
-
-          <h2 className="text-2xl font-semibold mb-8">
-            AI Feedback Summary
+          <h2 className="text-lg font-semibold mb-4">
+            Interview History
           </h2>
 
-          <div className="space-y-4 text-gray-300">
+          {interviews.length === 0 ? (
+            <div className="p-10 text-center rounded-2xl bg-white/5 border border-white/10">
+              <p className="text-gray-400">
+                No interviews yet. Start your AI journey 🚀
+              </p>
+            </div>
+          ) : (
+            <div className="grid gap-4">
 
-            <p>
-              ✓ Strong communication skills.
-            </p>
+              {interviews.map((item, i) => (
+                <div
+                  key={i}
+                  className="flex items-center justify-between p-5 rounded-2xl bg-white/5 border border-white/10 hover:bg-white/10 transition"
+                >
+                  <div>
+                    <p className="font-semibold">
+                      {item.role || "Interview"}
+                    </p>
+                    <p className="text-sm text-gray-400">
+                      Score: {item.overallScore}%
+                    </p>
+                  </div>
 
-            <p>
-              ✓ Good confidence while answering questions.
-            </p>
+                  <span className="text-xs text-gray-500">
+                    {new Date(item.createdAt).toLocaleDateString()}
+                  </span>
+                </div>
+              ))}
 
-            <p>
-              ⚠ Technical explanations could be more detailed.
-            </p>
+            </div>
+          )}
 
-          </div>
-
-        </section>
+        </div>
 
       </div>
-
     </main>
+  );
+}
+
+/* ---------------- UI COMPONENTS ---------------- */
+
+function StatCard({ label, value }) {
+  return (
+    <div className="p-6 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-xl">
+      <p className="text-gray-400 text-sm">{label}</p>
+      <h3 className="text-2xl font-bold mt-2">{value}</h3>
+    </div>
+  );
+}
+
+function Skill({ label, value = 0 }) {
+  return (
+    <div className="mb-4">
+      <div className="flex justify-between text-sm text-gray-400">
+        <span>{label}</span>
+        <span>{value}%</span>
+      </div>
+
+      <div className="w-full h-2 bg-black/40 rounded-full mt-2">
+        <div
+          className="h-full bg-blue-500 rounded-full transition-all"
+          style={{ width: `${value}%` }}
+        />
+      </div>
+    </div>
   );
 }

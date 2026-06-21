@@ -1,38 +1,42 @@
 import db from "@/lib/db";
-
-export async function GET() {
-  return Response.json({
-    message: "Register API works!"
-  });
-}
+import { NextResponse } from "next/server";
 
 export async function POST(req) {
   try {
+    const { name, email, password } = await req.json();
 
-    const body = await req.json();
+    if (!name || !email || !password) {
+      return NextResponse.json(
+        { success: false, message: "All fields are required" },
+        { status: 400 }
+      );
+    }
 
-    console.log(body);
+    const [existing] = await db.query(
+      "SELECT * FROM users WHERE email = ?",
+      [email]
+    );
 
-    const { name, email, password } = body;
+    if (existing.length > 0) {
+      return NextResponse.json(
+        { success: false, message: "User already exists" },
+        { status: 409 }
+      );
+    }
 
-    const [result] = await db.query(
-      "INSERT INTO users(name,email,password) VALUES(?,?,?)",
+    await db.query(
+      "INSERT INTO users (name, email, password) VALUES (?, ?, ?)",
       [name, email, password]
     );
 
-    return Response.json({
+    return NextResponse.json({
       success: true,
-      message: "User registered successfully"
+      message: "User registered successfully",
     });
-
   } catch (error) {
-
-    console.log(error);
-
-    return Response.json({
-      success: false,
-      error: error.message
-    });
-
+    return NextResponse.json(
+      { success: false, message: error.message },
+      { status: 500 }
+    );
   }
 }
