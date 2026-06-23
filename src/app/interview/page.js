@@ -1,222 +1,647 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 
-/* -----------------------------
-   ROLE QUESTION BANK (10+ roles)
------------------------------- */
 const QUESTION_BANK = {
   "Frontend Developer": [
-    "Explain how the virtual DOM works in React.",
-    "What is the difference between useEffect and useLayoutEffect?",
-    "Build a responsive navbar using CSS Flexbox.",
-    "Coding: Implement a debounce function in JavaScript."
+    "Explain how React's Virtual DOM works.",
+    "Difference between useEffect and useLayoutEffect?",
+    "Explain React reconciliation.",
+    "What are controlled components?",
+    "Explain closures.",
+    "What is event delegation?",
+    "Difference between let var and const?",
+    "What is memoization?",
+    "Explain React hooks.",
+    "How does React optimize performance?"
   ],
 
   "Backend Developer": [
-    "What is REST API and how does it work?",
-    "Explain middleware in Node.js.",
-    "How does database indexing improve performance?",
-    "Coding: Write an API endpoint to fetch user data."
+    "What is REST API?",
+    "Explain middleware.",
+    "Difference between SQL and NoSQL?",
+    "Explain JWT.",
+    "What is indexing?",
+    "What is caching?",
+    "PUT vs PATCH?",
+    "Explain rate limiting.",
+    "What are microservices?",
+    "Explain Node event loop."
   ],
 
   "Full Stack Developer": [
-    "Explain MERN stack architecture.",
+    "Explain MERN architecture.",
     "How does frontend communicate with backend?",
-    "How do you handle authentication in full-stack apps?",
-    "Coding: Build a simple CRUD API structure."
+    "What is authentication?",
+    "What is CORS?",
+    "REST vs GraphQL?",
+    "Session vs JWT?",
+    "Explain CRUD.",
+    "What is state management?",
+    "What is MVC?",
+    "How do you deploy apps?"
   ],
 
   "React Developer": [
-    "What is reconciliation in React?",
-    "Explain React hooks with examples.",
-    "What are controlled vs uncontrolled components?",
-    "Coding: Build a counter using useState."
+    "Explain hooks.",
+    "What is useMemo?",
+    "What is useCallback?",
+    "Context API?",
+    "Difference between state and props?",
+    "Explain Suspense.",
+    "What is lazy loading?",
+    "Controlled components?",
+    "What is StrictMode?",
+    "Explain reconciliation."
   ],
 
   "Node.js Developer": [
-    "What is the event loop in Node.js?",
-    "Difference between synchronous and asynchronous code?",
-    "How does Express middleware chain work?",
-    "Coding: Create a simple Express server."
+    "Explain event loop.",
+    "What are promises?",
+    "Async await?",
+    "Middleware?",
+    "What is Express?",
+    "What are streams?",
+    "JWT?",
+    "Error handling?",
+    "Clustering?",
+    "Sync vs async?"
   ],
 
   "JavaScript Developer": [
-    "Explain closures in JavaScript.",
-    "Difference between var, let, const?",
-    "What is event delegation?",
-    "Coding: Reverse a string without built-in functions."
+    "Explain closures.",
+    "Hoisting?",
+    "Difference between == and ===?",
+    "What are promises?",
+    "Explain debounce.",
+    "Explain throttle.",
+    "Event bubbling?",
+    "Event delegation?",
+    "Async await?",
+    "Callback functions?"
   ],
 
   "Python Developer": [
-    "What are Python decorators?",
     "Difference between list and tuple?",
-    "Explain Python memory management.",
-    "Coding: Write a function to check palindrome."
+    "What are decorators?",
+    "Generators?",
+    "Lambda functions?",
+    "Modules?",
+    "PEP8?",
+    "Dictionaries?",
+    "Exception handling?",
+    "Deep copy vs shallow copy?",
+    "Explain OOP."
   ],
 
   "Java Developer": [
-    "What is JVM and how does it work?",
-    "Difference between interface and abstract class?",
-    "Explain multithreading in Java.",
-    "Coding: Reverse a linked list (conceptual)."
+    "What is JVM?",
+    "Interface vs abstract class?",
+    "Polymorphism?",
+    "Inheritance?",
+    "Collections?",
+    "Multithreading?",
+    "Encapsulation?",
+    "Overloading?",
+    "Overriding?",
+    "Exception handling?"
   ],
 
   "AI/ML Engineer": [
-    "What is overfitting in ML?",
-    "Difference between supervised and unsupervised learning?",
-    "What is gradient descent?",
-    "Coding: Simple linear regression concept explanation."
+    "What is overfitting?",
+    "Supervised vs unsupervised learning?",
+    "Gradient descent?",
+    "Linear regression?",
+    "Bias vs variance?",
+    "Neural networks?",
+    "Feature engineering?",
+    "Classification?",
+    "Clustering?",
+    "Cross validation?"
   ],
 
   "Data Analyst": [
     "What is data cleaning?",
-    "Difference between correlation and causation?",
-    "What is normalization in databases?",
-    "Coding: SQL query to find second highest salary."
+    "Correlation vs causation?",
+    "Normalization?",
+    "SQL joins?",
+    "Aggregation?",
+    "EDA?",
+    "Power BI?",
+    "Pivot tables?",
+    "Data visualization?",
+    "Excel functions?"
   ],
 
   "DevOps Engineer": [
-    "What is CI/CD pipeline?",
-    "Difference between Docker and Kubernetes?",
-    "What is infrastructure as code?",
-    "Coding: Explain a basic deployment pipeline."
+    "What is CI/CD?",
+    "Docker vs Kubernetes?",
+    "Terraform?",
+    "Infrastructure as code?",
+    "Containers?",
+    "Jenkins?",
+    "Load balancing?",
+    "Monitoring?",
+    "Scaling?",
+    "Deployment pipelines?"
   ]
 };
 
 export default function InterviewPage() {
-  const router = useRouter();
 
-  const roles = Object.keys(QUESTION_BANK);
+const router = useRouter();
 
-  const [role, setRole] = useState("Frontend Developer");
-  const [step, setStep] = useState(0);
-  const [messages, setMessages] = useState([]);
-  const [input, setInput] = useState("");
+const roles = Object.keys(QUESTION_BANK);
 
-  /* Initialize first question */
-  useEffect(() => {
-    setMessages([
-      {
-        role: "ai",
-        text: `Great! You selected ${role}.\n\nLet's begin:\n\n👉 ${QUESTION_BANK[role][0]}`
-      }
-    ]);
-  }, [role]);
+const [screen,setScreen]=useState("setup");
 
-  const sendMessage = () => {
-    if (!input.trim()) return;
+const [role,setRole]=useState("Frontend Developer");
 
-    const updatedMessages = [
-      ...messages,
-      { role: "user", text: input }
-    ];
+const [difficulty,setDifficulty]=useState("Medium");
 
-    const nextStep = step + 1;
+const [currentQuestion,setCurrentQuestion]=useState(0);
 
-    let nextAIMessage = "Interview completed. Great job!";
+const [answer,setAnswer]=useState("");
 
-    if (QUESTION_BANK[role][nextStep]) {
-      nextAIMessage = QUESTION_BANK[role][nextStep];
-    }
+const [answers,setAnswers]=useState([]);
 
-    setMessages([
-      ...updatedMessages,
-      { role: "ai", text: `👉 ${nextAIMessage}` }
-    ]);
+const [seconds,setSeconds]=useState(0);
 
-    setStep(nextStep);
-    setInput("");
-  };
 
-  return (
-    <main className="min-h-screen bg-gradient-to-br from-black via-slate-950 to-indigo-950 text-white flex flex-col">
+useEffect(()=>{
 
-      {/* HEADER */}
-      <div className="border-b border-white/10 bg-white/5 backdrop-blur-xl">
-        <div className="max-w-5xl mx-auto px-6 py-4 flex justify-between items-center">
+if(screen!=="interview") return;
 
-          <h1 className="font-semibold">
-            AI Mock Interview
-          </h1>
+const timer=setInterval(()=>{
+setSeconds(prev=>prev+1);
+},1000);
 
-          <button
-            onClick={() => router.push("/dashboard")}
-            className="text-sm text-gray-400 hover:text-white"
-          >
-            Exit
-          </button>
+return ()=>clearInterval(timer);
 
-        </div>
-      </div>
+},[screen]);
 
-      {/* ROLE SELECTOR */}
-      <div className="max-w-3xl mx-auto px-6 mt-6">
-        <select
-          value={role}
-          onChange={(e) => {
-            setRole(e.target.value);
-            setStep(0);
-          }}
-          className="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-white"
-        >
-          {roles.map((r) => (
-            <option key={r} value={r} className="text-black">
-              {r}
-            </option>
-          ))}
-        </select>
-      </div>
 
-      {/* CHAT AREA */}
-      <div className="flex-1 overflow-y-auto px-6 py-8">
-        <div className="max-w-3xl mx-auto space-y-5">
+const formatTime=()=>{
 
-          {messages.map((msg, i) => (
-            <div
-              key={i}
-              className={`flex ${
-                msg.role === "user" ? "justify-end" : "justify-start"
-              }`}
-            >
-              <div
-                className={`px-5 py-4 rounded-2xl max-w-[80%] whitespace-pre-wrap text-sm ${
-                  msg.role === "user"
-                    ? "bg-blue-600"
-                    : "bg-white/5 border border-white/10 text-gray-200"
-                }`}
-              >
-                {msg.text}
-              </div>
-            </div>
-          ))}
+const mins=String(Math.floor(seconds/60)).padStart(2,"0");
 
-        </div>
-      </div>
+const secs=String(seconds%60).padStart(2,"0");
 
-      {/* INPUT */}
-      <div className="border-t border-white/10 bg-black/40 backdrop-blur-xl">
-        <div className="max-w-3xl mx-auto px-6 py-4 flex gap-3">
+return `${mins}:${secs}`;
 
-          <input
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            placeholder="Type your answer..."
-            className="flex-1 px-4 py-3 rounded-xl bg-white/5 border border-white/10 outline-none"
-            onKeyDown={(e) => e.key === "Enter" && sendMessage()}
-          />
+};
 
-          <button
-            onClick={sendMessage}
-            className="px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-500 transition"
-          >
-            Send
-          </button>
 
-        </div>
-      </div>
+const handleNext=()=>{
 
-    </main>
-  );
+if(answer.trim()==="") return;
+
+const updatedAnswers=[
+...answers,
+{
+question:QUESTION_BANK[role][currentQuestion],
+answer
+}
+];
+
+setAnswers(updatedAnswers);
+
+setAnswer("");
+
+if(currentQuestion===QUESTION_BANK[role].length-1){
+
+setScreen("completed");
+
+return;
+
+}
+
+setCurrentQuestion(prev=>prev+1);
+
+};
+
+
+const handlePrevious=()=>{
+
+if(currentQuestion===0) return;
+
+setCurrentQuestion(prev=>prev-1);
+
+setAnswer("");
+
+};
+
+if(screen==="setup"){
+
+return(
+
+<main className="min-h-screen bg-gradient-to-br from-black via-slate-950 to-indigo-950 text-white flex items-center justify-center px-6">
+
+<div className="w-full max-w-xl bg-white/5 border border-white/10 rounded-3xl p-10">
+
+<h1 className="text-4xl font-bold text-center mb-10">
+MockMate AI Interview
+</h1>
+
+<div className="space-y-6">
+
+<div>
+
+<p className="mb-2">
+Select Role
+</p>
+
+<select
+value={role}
+onChange={(e)=>setRole(e.target.value)}
+className="w-full bg-black/30 border border-white/10 rounded-xl p-4"
+>
+
+{roles.map((r)=>(
+
+<option
+key={r}
+value={r}
+className="text-black"
+>
+
+{r}
+
+</option>
+
+))}
+
+</select>
+
+</div>
+
+<div>
+
+<p className="mb-2">
+Difficulty
+</p>
+
+<select
+value={difficulty}
+onChange={(e)=>setDifficulty(e.target.value)}
+className="w-full bg-black/30 border border-white/10 rounded-xl p-4"
+>
+
+<option className="text-black">
+Easy
+</option>
+
+<option className="text-black">
+Medium
+</option>
+
+<option className="text-black">
+Hard
+</option>
+
+</select>
+
+</div>
+
+<button
+onClick={()=>setScreen("interview")}
+className="w-full py-4 rounded-2xl bg-blue-600 hover:bg-blue-500"
+>
+
+Start Interview
+
+</button>
+
+</div>
+
+</div>
+
+</main>
+
+)
+
+}
+
+if(screen==="interview"){
+
+return(
+
+<main className="min-h-screen bg-gradient-to-br from-black via-slate-950 to-indigo-950 text-white">
+
+{/* HEADER */}
+
+<div className="border-b border-white/10 bg-white/5">
+
+<div className="max-w-7xl mx-auto px-8 py-5 flex justify-between items-center">
+
+<div>
+
+<h1 className="text-2xl font-bold">
+MockMate AI Interview
+</h1>
+
+<p className="text-gray-400 text-sm mt-1">
+{role}
+</p>
+
+</div>
+
+<div className="flex gap-5 items-center">
+
+<div>
+
+<p className="text-sm text-gray-400">
+Elapsed Time
+</p>
+
+<h2 className="font-bold text-xl">
+{formatTime()}
+</h2>
+
+</div>
+
+<button
+onClick={()=>router.push("/dashboard")}
+className="px-5 py-3 rounded-xl bg-red-600 hover:bg-red-500"
+>
+
+Exit
+
+</button>
+
+</div>
+
+</div>
+
+</div>
+
+
+<div className="max-w-7xl mx-auto p-8 grid lg:grid-cols-4 gap-8">
+
+{/* LEFT PANEL */}
+
+<div className="bg-white/5 border border-white/10 rounded-3xl p-6">
+
+<h2 className="text-xl font-semibold mb-6">
+Progress
+</h2>
+
+<div className="space-y-4">
+
+{QUESTION_BANK[role].map((_,index)=>(
+
+<div
+key={index}
+className={`p-3 rounded-xl font-medium
+
+${index<currentQuestion
+?"bg-green-600"
+:index===currentQuestion
+?"bg-blue-600"
+:"bg-white/5"
+}
+
+`}
+>
+
+{index<currentQuestion?"✓ ":""}
+
+Question {index+1}
+
+</div>
+
+))}
+
+</div>
+
+</div>
+
+
+{/* CENTER */}
+
+<div className="lg:col-span-2 bg-white/5 border border-white/10 rounded-3xl p-8">
+
+<div className="flex justify-between mb-8">
+
+<h2 className="text-3xl font-bold">
+Question {currentQuestion+1}
+</h2>
+
+<span className="text-gray-400">
+{currentQuestion+1} / {QUESTION_BANK[role].length}
+</span>
+
+</div>
+
+
+<div className="bg-black/30 border border-white/10 rounded-3xl p-8 mb-8">
+
+<p className="text-xl leading-relaxed text-gray-200">
+
+{QUESTION_BANK[role][currentQuestion]}
+
+</p>
+
+</div>
+
+
+<textarea
+
+rows={10}
+
+value={answer}
+
+onChange={(e)=>setAnswer(e.target.value)}
+
+placeholder="Write your answer here..."
+
+className="w-full bg-black/30 border border-white/10 rounded-3xl p-6 outline-none resize-none"
+
+/>
+
+
+<div className="flex justify-between mt-8">
+
+<button
+
+onClick={handlePrevious}
+
+className="px-6 py-3 rounded-xl bg-white/10 hover:bg-white/20"
+
+>
+
+Previous
+
+</button>
+
+<button
+
+onClick={handleNext}
+
+className="px-8 py-3 rounded-xl bg-blue-600 hover:bg-blue-500"
+
+>
+
+Submit Answer
+
+</button>
+
+</div>
+
+</div>
+
+
+{/* RIGHT PANEL */}
+
+<div className="bg-white/5 border border-white/10 rounded-3xl p-6">
+
+<h2 className="text-xl font-semibold mb-6">
+Interview Status
+</h2>
+
+<div className="space-y-5">
+
+<div>
+
+<p className="text-sm text-gray-400">
+Role
+</p>
+
+<h3>
+{role}
+</h3>
+
+</div>
+
+<div>
+
+<p className="text-sm text-gray-400">
+Difficulty
+</p>
+
+<h3>
+{difficulty}
+</h3>
+
+</div>
+
+<div>
+
+<p className="text-sm text-gray-400">
+Questions
+</p>
+
+<h3>
+{QUESTION_BANK[role].length}
+</h3>
+
+</div>
+
+<div>
+
+<p className="text-sm text-gray-400">
+Answered
+</p>
+
+<h3>
+{currentQuestion}
+</h3>
+
+</div>
+
+<div>
+
+<p className="text-sm text-gray-400">
+Remaining
+</p>
+
+<h3>
+{QUESTION_BANK[role].length-currentQuestion}
+</h3>
+
+</div>
+
+<div>
+
+<p className="text-sm text-gray-400">
+Status
+</p>
+
+<h3 className="text-green-400">
+In Progress
+</h3>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+</main>
+
+)
+
+}
+
+if(screen==="completed"){
+
+return(
+
+<main className="min-h-screen bg-gradient-to-br from-black via-slate-950 to-indigo-950 text-white flex items-center justify-center">
+
+<div className="bg-white/5 border border-white/10 rounded-3xl p-12 text-center max-w-xl">
+
+<h1 className="text-5xl font-bold mb-6">
+Interview Completed 🎉
+</h1>
+
+<p className="text-gray-400 mb-4">
+Role: {role}
+</p>
+
+<p className="text-gray-400 mb-4">
+Difficulty: {difficulty}
+</p>
+
+<p className="text-gray-400 mb-4">
+Questions Answered: {QUESTION_BANK[role].length}
+</p>
+
+<p className="text-gray-400 mb-10">
+Time Taken: {formatTime()}
+</p>
+
+<div className="flex gap-5 justify-center">
+
+<button
+onClick={()=>window.location.reload()}
+className="px-8 py-4 rounded-2xl bg-blue-600 hover:bg-blue-500"
+>
+
+Restart
+
+</button>
+
+<button
+onClick={()=>router.push("/dashboard")}
+className="px-8 py-4 rounded-2xl bg-white/10 hover:bg-white/20"
+>
+
+Dashboard
+
+</button>
+
+</div>
+
+</div>
+
+</main>
+
+)
+
+}
+
 }
