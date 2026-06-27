@@ -168,6 +168,7 @@ const [answers,setAnswers]=useState([]);
 
 const [seconds,setSeconds]=useState(0);
 
+const [feedback, setFeedback] = useState(null);
 
 useEffect(()=>{
 
@@ -209,12 +210,33 @@ setAnswers(updatedAnswers);
 
 setAnswer("");
 
-if(currentQuestion===QUESTION_BANK[role].length-1){
+if (currentQuestion === QUESTION_BANK[role].length - 1) {
 
-setScreen("completed");
+  fetch("/api/evaluate", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      role,
+      difficulty,
+      answers: updatedAnswers,
+    }),
+  })
+    .then((res) => res.json())
+    .then((data) => {
+      console.log("Gemini Response:", data);
 
-return;
+      setFeedback(data);
 
+      setScreen("completed");
+    })
+    .catch((err) => {
+      console.error(err);
+      alert("Failed to evaluate interview.");
+    });
+
+  return;
 }
 
 setCurrentQuestion(prev=>prev+1);
