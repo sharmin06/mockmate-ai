@@ -1,5 +1,6 @@
 import { GoogleGenAI } from "@google/genai";
 import { NextResponse } from "next/server";
+import db from "@/lib/db";
 
 const ai = new GoogleGenAI({
   apiKey: process.env.GEMINI_API_KEY,
@@ -7,7 +8,8 @@ const ai = new GoogleGenAI({
 
 export async function POST(req) {
   try {
-    const { role, difficulty, answers } = await req.json();
+    const { userId, role, difficulty, answers } = await req.json();
+    
 
     if (!role || !difficulty || !answers) {
       return NextResponse.json(
@@ -82,13 +84,26 @@ Return JSON only.
 `;
 
     const response = await ai.models.generateContent({
-      model: "gemini-2.5-flash",
-      contents: prompt,
-    });
+  model: "gemini-2.5-flash",
+  contents: prompt,
+});
 
-    const text = response.text.trim();
+// Get Gemini's response as text
+const text = response.text.trim();
 
+// Convert JSON string into an object
 const parsed = JSON.parse(text);
+
+await db.query(
+  `INSERT INTO interviews (user_id, role, score, feedback)
+   VALUES (?, ?, ?, ?)`,
+  [
+    userId,
+    role,
+    parsed.overallScore,
+    JSON.stringify(parsed),
+  ]
+);
 
 return NextResponse.json({
   success: true,

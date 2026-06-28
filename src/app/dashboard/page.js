@@ -25,17 +25,40 @@ export default function Dashboard() {
   }, []);
 
   const fetchInterviews = async (userId) => {
-    try {
-      const res = await fetch(`/api/interviews?userId=${userId}`);
-      const data = await res.json();
+  try {
+    const res = await fetch(`/api/interviews?userId=${userId}`);
+    const data = await res.json();
 
-      setInterviews(data.interviews || []);
-    } catch (err) {
-      console.log(err);
-    } finally {
-      setLoading(false);
-    }
-  };
+    const parsedInterviews = (data.interviews || []).map((item) => {
+      let feedback = {};
+
+      try {
+        feedback = JSON.parse(item.feedback);
+      } catch (e) {
+        feedback = {};
+      }
+
+      return {
+        ...item,
+        overallScore: feedback.overallScore || item.score || 0,
+        technicalScore: feedback.technicalScore || 0,
+        communicationScore: feedback.communicationScore || 0,
+        confidenceScore: feedback.confidenceScore || 0,
+        strengths: feedback.strengths || [],
+        weaknesses: feedback.weaknesses || [],
+        suggestions: feedback.suggestions || [],
+        verdict: feedback.verdict || "",
+      };
+    });
+
+    setInterviews(parsedInterviews);
+
+  } catch (err) {
+    console.log(err);
+  } finally {
+    setLoading(false);
+  }
+};
 
   const handleLogout = () => {
     localStorage.removeItem("mockmate_user");
@@ -191,12 +214,12 @@ export default function Dashboard() {
                       {item.role || "Interview"}
                     </p>
                     <p className="text-sm text-gray-400">
-                      Score: {item.overallScore}%
+                      Score: {item.score}%
                     </p>
                   </div>
 
                   <span className="text-xs text-gray-500">
-                    {new Date(item.createdAt).toLocaleDateString()}
+                    new Date(item.created_at).toLocaleDateString()
                   </span>
                 </div>
               ))}

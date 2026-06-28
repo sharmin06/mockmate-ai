@@ -212,17 +212,21 @@ setAnswer("");
 
 if (currentQuestion === QUESTION_BANK[role].length - 1) {
 
-  fetch("/api/evaluate", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      role,
-      difficulty,
-      answers: updatedAnswers,
-    }),
-  })
+ const user = JSON.parse(localStorage.getItem("mockmate_user"));
+
+fetch("/api/evaluate", {
+  method: "POST",
+  headers: {
+    "Content-Type": "application/json",
+  },
+  body: JSON.stringify({
+    userId: user.id,
+    role,
+    difficulty,
+    answers: updatedAnswers,
+  }),
+})
+
     .then((res) => res.json())
     .then((data) => {
       console.log("Gemini Response:", data);
