@@ -1,158 +1,25 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
-
-const QUESTION_BANK = {
-  "Frontend Developer": [
-    "Explain how React's Virtual DOM works.",
-    "Difference between useEffect and useLayoutEffect?",
-    "Explain React reconciliation.",
-    "What are controlled components?",
-    "Explain closures.",
-    "What is event delegation?",
-    "Difference between let var and const?",
-    "What is memoization?",
-    "Explain React hooks.",
-    "How does React optimize performance?"
-  ],
-
-  "Backend Developer": [
-    "What is REST API?",
-    "Explain middleware.",
-    "Difference between SQL and NoSQL?",
-    "Explain JWT.",
-    "What is indexing?",
-    "What is caching?",
-    "PUT vs PATCH?",
-    "Explain rate limiting.",
-    "What are microservices?",
-    "Explain Node event loop."
-  ],
-
-  "Full Stack Developer": [
-    "Explain MERN architecture.",
-    "How does frontend communicate with backend?",
-    "What is authentication?",
-    "What is CORS?",
-    "REST vs GraphQL?",
-    "Session vs JWT?",
-    "Explain CRUD.",
-    "What is state management?",
-    "What is MVC?",
-    "How do you deploy apps?"
-  ],
-
-  "React Developer": [
-    "Explain hooks.",
-    "What is useMemo?",
-    "What is useCallback?",
-    "Context API?",
-    "Difference between state and props?",
-    "Explain Suspense.",
-    "What is lazy loading?",
-    "Controlled components?",
-    "What is StrictMode?",
-    "Explain reconciliation."
-  ],
-
-  "Node.js Developer": [
-    "Explain event loop.",
-    "What are promises?",
-    "Async await?",
-    "Middleware?",
-    "What is Express?",
-    "What are streams?",
-    "JWT?",
-    "Error handling?",
-    "Clustering?",
-    "Sync vs async?"
-  ],
-
-  "JavaScript Developer": [
-    "Explain closures.",
-    "Hoisting?",
-    "Difference between == and ===?",
-    "What are promises?",
-    "Explain debounce.",
-    "Explain throttle.",
-    "Event bubbling?",
-    "Event delegation?",
-    "Async await?",
-    "Callback functions?"
-  ],
-
-  "Python Developer": [
-    "Difference between list and tuple?",
-    "What are decorators?",
-    "Generators?",
-    "Lambda functions?",
-    "Modules?",
-    "PEP8?",
-    "Dictionaries?",
-    "Exception handling?",
-    "Deep copy vs shallow copy?",
-    "Explain OOP."
-  ],
-
-  "Java Developer": [
-    "What is JVM?",
-    "Interface vs abstract class?",
-    "Polymorphism?",
-    "Inheritance?",
-    "Collections?",
-    "Multithreading?",
-    "Encapsulation?",
-    "Overloading?",
-    "Overriding?",
-    "Exception handling?"
-  ],
-
-  "AI/ML Engineer": [
-    "What is overfitting?",
-    "Supervised vs unsupervised learning?",
-    "Gradient descent?",
-    "Linear regression?",
-    "Bias vs variance?",
-    "Neural networks?",
-    "Feature engineering?",
-    "Classification?",
-    "Clustering?",
-    "Cross validation?"
-  ],
-
-  "Data Analyst": [
-    "What is data cleaning?",
-    "Correlation vs causation?",
-    "Normalization?",
-    "SQL joins?",
-    "Aggregation?",
-    "EDA?",
-    "Power BI?",
-    "Pivot tables?",
-    "Data visualization?",
-    "Excel functions?"
-  ],
-
-  "DevOps Engineer": [
-    "What is CI/CD?",
-    "Docker vs Kubernetes?",
-    "Terraform?",
-    "Infrastructure as code?",
-    "Containers?",
-    "Jenkins?",
-    "Load balancing?",
-    "Monitoring?",
-    "Scaling?",
-    "Deployment pipelines?"
-  ]
-};
+import { useRouter } from "next/navigation"; 
 
 export default function InterviewPage() {
 
 const router = useRouter();
 
-const roles = Object.keys(QUESTION_BANK);
+const roles = [
+  "Frontend Developer",
+  "Backend Developer",
+  "Full Stack Developer",
+  "React Developer",
+  "Node.js Developer",
+  "JavaScript Developer",
+  "Python Developer",
+  "Java Developer",
+  "AI/ML Engineer",
+  "Data Analyst",
+  "DevOps Engineer",
+];
 
 const [screen,setScreen]=useState("setup");
 
@@ -170,6 +37,10 @@ const [seconds,setSeconds]=useState(0);
 
 const [feedback, setFeedback] = useState(null);
 
+const [question, setQuestion] = useState("");
+
+const [loadingQuestion, setLoadingQuestion] = useState(false);
+
 useEffect(()=>{
 
 if(screen!=="interview") return;
@@ -182,6 +53,35 @@ return ()=>clearInterval(timer);
 
 },[screen]);
 
+const generateQuestion = async (questionNo, previousAnswers = []) => {
+  try {
+    setLoadingQuestion(true);
+
+    const res = await fetch("/api/generate-question", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        role,
+        difficulty,
+        questionNumber: questionNo,
+        previousAnswers,
+      }),
+    });
+
+    const data = await res.json();
+
+    if (data.success) {
+      setQuestion(data.question);
+    }
+
+  } catch (err) {
+    console.log(err);
+  } finally {
+    setLoadingQuestion(false);
+  }
+};
 
 const formatTime=()=>{
 
@@ -194,67 +94,79 @@ return `${mins}:${secs}`;
 };
 
 
-const handleNext=()=>{
+const handleNext = async () => {
 
-if(answer.trim()==="") return;
+  if (answer.trim() === "") return;
 
-const updatedAnswers=[
-...answers,
-{
-question:QUESTION_BANK[role][currentQuestion],
-answer
-}
-];
+  const updatedAnswers = [
+    ...answers,
+    {
+      question,
+      answer,
+    },
+  ];
 
-setAnswers(updatedAnswers);
+  setAnswers(updatedAnswers);
 
-setAnswer("");
+  setAnswer("");
 
-if (currentQuestion === QUESTION_BANK[role].length - 1) {
+  // Finished all 10 questions
+  if (currentQuestion === 9) {
 
- const user = JSON.parse(localStorage.getItem("mockmate_user"));
+    try {
 
-fetch("/api/evaluate", {
-  method: "POST",
-  headers: {
-    "Content-Type": "application/json",
-  },
-  body: JSON.stringify({
-    userId: user.id,
-    role,
-    difficulty,
-    answers: updatedAnswers,
-  }),
-})
+      const user = JSON.parse(localStorage.getItem("mockmate_user"));
 
-    .then((res) => res.json())
-    .then((data) => {
-      console.log("Gemini Response:", data);
+      const res = await fetch("/api/evaluate", {
 
-      setFeedback(data);
+        method: "POST",
 
-      setScreen("completed");
-    })
-    .catch((err) => {
-      console.error(err);
-      alert("Failed to evaluate interview.");
-    });
+        headers: {
+          "Content-Type": "application/json",
+        },
 
-  return;
-}
+        body: JSON.stringify({
 
-setCurrentQuestion(prev=>prev+1);
+          userId: user.id,
 
-};
+          role,
 
+          difficulty,
 
-const handlePrevious=()=>{
+          answers: updatedAnswers,
 
-if(currentQuestion===0) return;
+        }),
 
-setCurrentQuestion(prev=>prev-1);
+      });
 
-setAnswer("");
+      const data = await res.json();
+
+      if (data.success) {
+
+        alert("Interview Completed!");
+
+        router.push("/dashboard");
+
+      } else {
+
+        alert(data.error);
+
+      }
+
+    } catch (err) {
+
+      console.log(err);
+
+    }
+
+    return;
+
+  }
+
+  // Next question
+  setCurrentQuestion((prev) => prev + 1);
+
+  await generateQuestion(currentQuestion + 2, updatedAnswers);
 
 };
 
@@ -331,12 +243,22 @@ Hard
 </div>
 
 <button
-onClick={()=>setScreen("interview")}
+onClick={async () => {
+
+  setScreen("interview");
+
+  setCurrentQuestion(0);
+
+  setAnswers([]);
+
+  setAnswer("");
+
+  await generateQuestion(1, []);
+
+}}
 className="w-full py-4 rounded-2xl bg-blue-600 hover:bg-blue-500"
 >
-
 Start Interview
-
 </button>
 
 </div>
@@ -415,25 +337,25 @@ Progress
 
 <div className="space-y-4">
 
-{QUESTION_BANK[role].map((_,index)=>(
+{Array.from({ length: 10 }).map((_, index) => (
 
 <div
 key={index}
 className={`p-3 rounded-xl font-medium
 
-${index<currentQuestion
-?"bg-green-600"
-:index===currentQuestion
-?"bg-blue-600"
-:"bg-white/5"
+${
+index < currentQuestion
+? "bg-green-600"
+: index === currentQuestion
+? "bg-blue-600"
+: "bg-white/5"
 }
-
 `}
 >
 
-{index<currentQuestion?"✓ ":""}
+{index < currentQuestion ? "✓ " : ""}
 
-Question {index+1}
+Question {index + 1}
 
 </div>
 
@@ -455,7 +377,7 @@ Question {currentQuestion+1}
 </h2>
 
 <span className="text-gray-400">
-{currentQuestion+1} / {QUESTION_BANK[role].length}
+{currentQuestion + 1} / 10
 </span>
 
 </div>
@@ -465,7 +387,9 @@ Question {currentQuestion+1}
 
 <p className="text-xl leading-relaxed text-gray-200">
 
-{QUESTION_BANK[role][currentQuestion]}
+{loadingQuestion
+  ? "Generating questions..."
+  : question}
 
 </p>
 
@@ -490,26 +414,19 @@ className="w-full bg-black/30 border border-white/10 rounded-3xl p-6 outline-non
 <div className="flex justify-between mt-8">
 
 <button
-
-onClick={handlePrevious}
-
-className="px-6 py-3 rounded-xl bg-white/10 hover:bg-white/20"
-
+disabled
+className="px-6 py-3 rounded-xl bg-white/5 text-gray-500 cursor-not-allowed"
 >
-
 Previous
-
 </button>
 
 <button
-
 onClick={handleNext}
-
+disabled={loadingQuestion}
 className="px-8 py-3 rounded-xl bg-blue-600 hover:bg-blue-500"
-
 >
 
-Submit Answer
+{loadingQuestion ? "Loading..." : "Submit Answer"}
 
 </button>
 
@@ -559,7 +476,7 @@ Questions
 </p>
 
 <h3>
-{QUESTION_BANK[role].length}
+10
 </h3>
 
 </div>
@@ -583,7 +500,7 @@ Remaining
 </p>
 
 <h3>
-{QUESTION_BANK[role].length-currentQuestion}
+10 - currentQuestion
 </h3>
 
 </div>
@@ -633,7 +550,7 @@ Difficulty: {difficulty}
 </p>
 
 <p className="text-gray-400 mb-4">
-Questions Answered: {QUESTION_BANK[role].length}
+Questions Answered: {answers.length}
 </p>
 
 <p className="text-gray-400 mb-10">
