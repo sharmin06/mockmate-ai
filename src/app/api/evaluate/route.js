@@ -83,10 +83,40 @@ Do NOT use triple backticks.
 Return JSON only.
 `;
 
-    const response = await ai.models.generateContent({
-  model: "gemini-2.5-flash",
-  contents: prompt,
-});
+    let response;
+
+for (let attempt = 1; attempt <= 3; attempt++) {
+  try {
+    response = await ai.models.generateContent({
+      model: "gemini-2.5-flash",
+      contents: prompt,
+    });
+
+    break; // Success
+
+  } catch (err) {
+
+    // Retry only if Gemini is temporarily unavailable
+    if (
+      err.message.includes("503") ||
+      err.message.includes("UNAVAILABLE")
+    ) {
+
+      console.log(`Gemini busy... Retry ${attempt}`);
+
+      if (attempt < 3) {
+
+        await new Promise(resolve =>
+          setTimeout(resolve, 2000 * attempt)
+        );
+
+        continue;
+      }
+    }
+
+    throw err;
+  }
+}
 
 // Get Gemini's response as text
 const text = response.text.trim();
@@ -114,11 +144,12 @@ return NextResponse.json({
     console.error(error);
 
     return NextResponse.json(
-      {
-        success: false,
-        error: error.message,
-      },
-      { status: 500 }
-    );
+  {
+    success: false,
+    error:
+      "Gemini AI is currently busy. Please try again in a few seconds.",
+  },
+  { status: 500 }
+);
   }
 }

@@ -41,6 +41,8 @@ const [question, setQuestion] = useState("");
 
 const [loadingQuestion, setLoadingQuestion] = useState(false);
 
+const [evaluating, setEvaluating] = useState(false);
+
 useEffect(()=>{
 
 if(screen!=="interview") return;
@@ -117,6 +119,8 @@ const handleNext = async () => {
 
       const user = JSON.parse(localStorage.getItem("mockmate_user"));
 
+      setEvaluating(true);
+
       const res = await fetch("/api/evaluate", {
 
         method: "POST",
@@ -143,25 +147,24 @@ const handleNext = async () => {
 
       if (data.success) {
 
-        alert("Interview Completed!");
+  // Save AI feedback for Results page
+  localStorage.setItem(
+    "mockmate_result",
+    JSON.stringify(data.result)
+  );
 
-        router.push("/dashboard");
+  // Open Results page
+  router.push("/interview/result");
 
-      } else {
-
-        alert(data.error);
-
-      }
-
-    } catch (err) {
-
-      console.log(err);
-
+} 
     }
+     catch (err) {
 
-    return;
+  setEvaluating(false);
 
-  }
+  console.log(err);
+
+}
 
   // Next question
   setCurrentQuestion((prev) => prev + 1);
@@ -529,62 +532,30 @@ In Progress
 
 }
 
-if(screen==="completed"){
+if (evaluating) {
 
-return(
+  return (
 
-<main className="min-h-screen bg-gradient-to-br from-black via-slate-950 to-indigo-950 text-white flex items-center justify-center">
+    <main className="min-h-screen bg-gradient-to-br from-black via-slate-950 to-indigo-950 flex items-center justify-center">
 
-<div className="bg-white/5 border border-white/10 rounded-3xl p-12 text-center max-w-xl">
+      <div className="text-center">
 
-<h1 className="text-5xl font-bold mb-6">
-Interview Completed 🎉
-</h1>
+        <div className="animate-spin rounded-full h-20 w-20 border-b-4 border-blue-500 mx-auto"></div>
 
-<p className="text-gray-400 mb-4">
-Role: {role}
-</p>
+        <h1 className="text-3xl font-bold text-white mt-8">
+          🤖 AI is Evaluating Your Interview...
+        </h1>
 
-<p className="text-gray-400 mb-4">
-Difficulty: {difficulty}
-</p>
+        <p className="text-gray-400 mt-4">
+          Please wait while Gemini analyzes your responses.
+        </p>
 
-<p className="text-gray-400 mb-4">
-Questions Answered: {answers.length}
-</p>
+      </div>
 
-<p className="text-gray-400 mb-10">
-Time Taken: {formatTime()}
-</p>
+    </main>
 
-<div className="flex gap-5 justify-center">
-
-<button
-onClick={()=>window.location.reload()}
-className="px-8 py-4 rounded-2xl bg-blue-600 hover:bg-blue-500"
->
-
-Restart
-
-</button>
-
-<button
-onClick={()=>router.push("/dashboard")}
-className="px-8 py-4 rounded-2xl bg-white/10 hover:bg-white/20"
->
-
-Dashboard
-
-</button>
-
-</div>
-
-</div>
-
-</main>
-
-)
+  );
 
 }
-
+}
 }
