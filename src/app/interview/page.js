@@ -165,7 +165,7 @@ const handleNext = async () => {
   console.log(err);
 
 }
-
+  }
   // Next question
   setCurrentQuestion((prev) => prev + 1);
 
@@ -271,6 +271,32 @@ Start Interview
 </main>
 
 )
+
+}
+
+if (evaluating) {
+
+  return (
+
+    <main className="min-h-screen bg-gradient-to-br from-black via-slate-950 to-indigo-950 flex items-center justify-center">
+
+      <div className="text-center">
+
+        <div className="animate-spin rounded-full h-20 w-20 border-b-4 border-blue-500 mx-auto"></div>
+
+        <h1 className="text-3xl font-bold text-white mt-8">
+          🤖 AI is Evaluating Your Interview...
+        </h1>
+
+        <p className="text-gray-400 mt-4">
+          Please wait while Gemini analyzes your responses.
+        </p>
+
+      </div>
+
+    </main>
+
+  );
 
 }
 
@@ -503,7 +529,7 @@ Remaining
 </p>
 
 <h3>
-10 - currentQuestion
+{10 - currentQuestion}
 </h3>
 
 </div>
@@ -530,32 +556,5 @@ In Progress
 
 )
 
-}
-
-if (evaluating) {
-
-  return (
-
-    <main className="min-h-screen bg-gradient-to-br from-black via-slate-950 to-indigo-950 flex items-center justify-center">
-
-      <div className="text-center">
-
-        <div className="animate-spin rounded-full h-20 w-20 border-b-4 border-blue-500 mx-auto"></div>
-
-        <h1 className="text-3xl font-bold text-white mt-8">
-          🤖 AI is Evaluating Your Interview...
-        </h1>
-
-        <p className="text-gray-400 mt-4">
-          Please wait while Gemini analyzes your responses.
-        </p>
-
-      </div>
-
-    </main>
-
-  );
-
-}
 }
 }

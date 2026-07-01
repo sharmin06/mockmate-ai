@@ -214,12 +214,12 @@ export default function Dashboard() {
                       {item.role || "Interview"}
                     </p>
                     <p className="text-sm text-gray-400">
-                      Score: {item.score}%
+                      Score: {item.overallScore}%
                     </p>
                   </div>
 
                   <span className="text-xs text-gray-500">
-                    new Date(item.created_at).toLocaleDateString()
+                    {new Date(item.created_at).toLocaleString()}
                   </span>
                 </div>
               ))}
