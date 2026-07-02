@@ -1,9 +1,11 @@
 import db from "@/lib/db";
 import { NextResponse } from "next/server";
+import bcrypt from "bcryptjs";
 
 export async function POST(req) {
   try {
     const { name, email, password } = await req.json();
+    const hashedPassword = await bcrypt.hash(password, 10);
 
     if (!name || !email || !password) {
       return NextResponse.json(
@@ -26,7 +28,7 @@ export async function POST(req) {
 
     await db.query(
       "INSERT INTO users (name, email, password) VALUES (?, ?, ?)",
-      [name, email, password]
+      [name, email, hashedPassword]
     );
 
     return NextResponse.json({

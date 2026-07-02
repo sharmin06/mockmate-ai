@@ -1,4 +1,6 @@
 import db from "@/lib/db";
+import bcrypt from "bcryptjs";
+import { createToken } from "@/lib/auth";
 
 export async function POST(req) {
   try {
@@ -18,24 +20,34 @@ export async function POST(req) {
 
     const user = rows[0];
 
-    const dbPass = String(user.password).trim();
-    const inputPass = String(password).trim();
+    const passwordMatch = await bcrypt.compare(
+  password,
+  user.password
+);
 
-    if (dbPass !== inputPass) {
-      return Response.json(
-        { success: false, message: "Invalid credentials" },
-        { status: 401 }
-      );
+if (!passwordMatch) {
+  return Response.json(
+    {
+      success: false,
+      message: "Invalid credentials",
+    },
+    {
+      status: 401,
     }
+  );
+}
 
-    return Response.json({
-      success: true,
-      user: {
-        id: user.id,
-        name: user.name,
-        email: user.email,
-      },
-    });
+    const token = createToken(user);
+
+return Response.json({
+  success: true,
+  token,
+  user: {
+    id: user.id,
+    name: user.name,
+    email: user.email,
+  },
+});
 
   } catch (error) {
     return Response.json(

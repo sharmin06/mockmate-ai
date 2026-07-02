@@ -26,7 +26,15 @@ export default function Dashboard() {
 
   const fetchInterviews = async (userId) => {
   try {
-    const res = await fetch(`/api/interviews?userId=${userId}`);
+    const token = localStorage.getItem("mockmate_token");
+
+console.log(localStorage.getItem("mockmate_token"));
+
+const res = await fetch("/api/interviews", {
+  headers: {
+    Authorization: `Bearer ${token}`,
+  },
+});
     const data = await res.json();
 
     const parsedInterviews = (data.interviews || []).map((item) => {

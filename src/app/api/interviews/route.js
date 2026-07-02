@@ -1,22 +1,25 @@
 import { NextResponse } from "next/server";
 import db from "@/lib/db";
+import { getUserFromRequest } from "@/lib/auth";
 
 // Get all interviews for one user
 export async function GET(req) {
   try {
-    const { searchParams } = new URL(req.url);
+    const user = getUserFromRequest(req);
 
-    const userId = searchParams.get("userId");
-
-    if (!userId) {
-      return NextResponse.json(
-        {
-          success: false,
-          error: "User ID is required",
-        },
-        { status: 400 }
-      );
+if (!user) {
+  return NextResponse.json(
+    {
+      success: false,
+      error: "Unauthorized",
+    },
+    {
+      status: 401,
     }
+  );
+}
+
+const userId = user.id;
 
     const [rows] = await db.query(
       `

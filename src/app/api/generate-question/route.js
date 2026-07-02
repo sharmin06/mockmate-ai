@@ -1,11 +1,25 @@
 import { GoogleGenAI } from "@google/genai";
 import { NextResponse } from "next/server";
+import { getUserFromRequest } from "@/lib/auth";
 
 const ai = new GoogleGenAI({
   apiKey: process.env.GEMINI_API_KEY,
 });
 
 export async function POST(req) {
+  const user = getUserFromRequest(req);
+
+if (!user) {
+  return NextResponse.json(
+    {
+      success: false,
+      error: "Unauthorized",
+    },
+    {
+      status: 401,
+    }
+  );
+}
   try {
     const {
       role,

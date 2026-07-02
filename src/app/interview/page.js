@@ -58,11 +58,12 @@ return ()=>clearInterval(timer);
 const generateQuestion = async (questionNo, previousAnswers = []) => {
   try {
     setLoadingQuestion(true);
-
+    const token = localStorage.getItem("mockmate_token");
     const res = await fetch("/api/generate-question", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
+        "Authorization": `Bearer ${token}`,
       },
       body: JSON.stringify({
         role,
