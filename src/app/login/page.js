@@ -33,6 +33,7 @@ export default function LoginPage() {
       });
 
       const data = await res.json();
+      console.log("LOGIN RESPONSE:", data);
 
       if (!data.success) {
         setError(data.message || "Invalid credentials");
@@ -41,6 +42,8 @@ export default function LoginPage() {
       }
 
       localStorage.setItem("mockmate_user", JSON.stringify(data.user));
+      localStorage.setItem("mockmate_token", data.token);
+      
       router.push("/dashboard");
 
     } catch (err) {

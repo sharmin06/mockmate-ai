@@ -28,9 +28,7 @@ export default function Dashboard() {
   try {
     const token = localStorage.getItem("mockmate_token");
 
-console.log(localStorage.getItem("mockmate_token"));
-
-const res = await fetch("/api/interviews", {
+const res = await fetch(`/api/interviews`, {
   headers: {
     Authorization: `Bearer ${token}`,
   },
