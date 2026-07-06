@@ -8,17 +8,23 @@ export default function InterviewPage() {
 const router = useRouter();
 
 const roles = [
+    "Software Engineer",
   "Frontend Developer",
   "Backend Developer",
   "Full Stack Developer",
-  "React Developer",
-  "Node.js Developer",
-  "JavaScript Developer",
-  "Python Developer",
   "Java Developer",
-  "AI/ML Engineer",
+  "Python Developer",
   "Data Analyst",
+  "AI/ML Engineer",
+  "JavaScript Developer",
   "DevOps Engineer",
+  "Node.js Developer",
+  "React Developer",
+  "Cloud Engineer",
+  "Mobile App Developer",
+  "Database Administrator",
+  "Cybersecurity Specialist",
+  "UI/UX Designer",
 ];
 
 const [screen,setScreen]=useState("setup");
