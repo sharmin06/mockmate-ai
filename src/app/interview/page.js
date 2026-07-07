@@ -49,6 +49,8 @@ const [loadingQuestion, setLoadingQuestion] = useState(false);
 
 const [evaluating, setEvaluating] = useState(false);
 
+const [questions, setQuestions] = useState([]);
+
 useEffect(()=>{
 
 if(screen!=="interview") return;
@@ -92,6 +94,50 @@ const generateQuestion = async (questionNo, previousAnswers = []) => {
   }
 };
 
+const generateInterview = async () => {
+  try {
+
+    setLoadingQuestion(true);
+
+    const token = localStorage.getItem("mockmate_token");
+
+    const res = await fetch("/api/generate-interview", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${token}`,
+      },
+      body: JSON.stringify({
+        role,
+        difficulty,
+      }),
+    });
+
+
+    const data = await res.json();
+    console.log("Generate interview response:", data);
+
+
+    if(data.success){
+
+      setQuestions(data.questions);
+
+      setCurrentQuestion(0);
+
+    }
+
+
+  } catch(err){
+
+    console.log(err);
+
+  } finally {
+
+    setLoadingQuestion(false);
+
+  }
+};
+
 const formatTime=()=>{
 
 const mins=String(Math.floor(seconds/60)).padStart(2,"0");
@@ -110,7 +156,7 @@ const handleNext = async () => {
   const updatedAnswers = [
     ...answers,
     {
-      question,
+       question: questions[currentQuestion].question,
       answer,
     },
   ];
@@ -120,7 +166,7 @@ const handleNext = async () => {
   setAnswer("");
 
   // Finished all 10 questions
-  if (currentQuestion === 9) {
+  if (currentQuestion === questions.length - 1) {
 
     try {
 
@@ -162,6 +208,7 @@ const handleNext = async () => {
 
   // Open Results page
   router.push("/interview/result");
+  return;
 
 } 
     }
@@ -175,9 +222,6 @@ const handleNext = async () => {
   }
   // Next question
   setCurrentQuestion((prev) => prev + 1);
-
-  await generateQuestion(currentQuestion + 2, updatedAnswers);
-
 };
 
 if(screen==="setup"){
@@ -262,8 +306,7 @@ onClick={async () => {
   setAnswers([]);
 
   setAnswer("");
-
-  await generateQuestion(1, []);
+  await generateInterview();
 
 }}
 className="w-full py-4 rounded-2xl bg-blue-600 hover:bg-blue-500"
@@ -424,8 +467,10 @@ Question {currentQuestion+1}
 <p className="text-xl leading-relaxed text-gray-200">
 
 {loadingQuestion
-  ? "Generating questions..."
-  : question}
+  ? "Generating interview..."
+  : questions.length > 0
+    ? questions[currentQuestion].question
+    : "No question loaded"}
 
 </p>
 

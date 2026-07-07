@@ -66,10 +66,17 @@ const res = await fetch(`/api/interviews`, {
   }
 };
 
-  const handleLogout = () => {
-    localStorage.removeItem("mockmate_user");
-    router.push("/login");
-  };
+  const handleLogout = async () => {
+
+  await fetch("/api/logout", {
+    method: "POST",
+  });
+
+  localStorage.removeItem("mockmate_user");
+  localStorage.removeItem("mockmate_token");
+
+  router.push("/login");
+};
 
   // metrics
   const total = interviews.length;

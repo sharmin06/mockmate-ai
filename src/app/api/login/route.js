@@ -1,9 +1,11 @@
 import db from "@/lib/db";
+import { cookies } from "next/headers";
 import bcrypt from "bcryptjs";
 import { createToken } from "@/lib/auth";
 
 export async function POST(req) {
   try {
+     console.log("LOGIN API HIT");
     const { email, password } = await req.json();
 
     const [rows] = await db.query(
@@ -39,6 +41,20 @@ if (!passwordMatch) {
 
     const token = createToken(user);
 
+const cookieStore = await cookies();
+
+cookieStore.set(
+  "mockmate_token",
+  token,
+  {
+    httpOnly: true,
+    sameSite: "lax",
+    path: "/",
+    maxAge: 86400,
+  }
+);
+
+
 return Response.json({
   success: true,
   token,
@@ -48,6 +64,9 @@ return Response.json({
     email: user.email,
   },
 });
+
+console.log("COOKIE SET");
+return response;
 
   } catch (error) {
     return Response.json(
