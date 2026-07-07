@@ -1,5 +1,6 @@
 import { GoogleGenAI } from "@google/genai";
 import { NextResponse } from "next/server";
+import { getUserFromRequest } from "@/lib/auth";
 import db from "@/lib/db";
 
 const ai = new GoogleGenAI({
@@ -8,7 +9,23 @@ const ai = new GoogleGenAI({
 
 export async function POST(req) {
   try {
-    const { userId, role, difficulty, answers } = await req.json();
+
+    const user = getUserFromRequest(req);
+
+    if (!user) {
+      return NextResponse.json(
+        {
+          success:false,
+          error:"Unauthorized",
+        },
+        {
+          status:401,
+        }
+      );
+    }
+
+
+    const { role, difficulty, answers } = await req.json();
     
 
     if (!role || !difficulty || !answers) {
@@ -128,7 +145,7 @@ await db.query(
   `INSERT INTO interviews (user_id, role, score, feedback)
    VALUES (?, ?, ?, ?)`,
   [
-    userId,
+    user.id,
     role,
     parsed.overallScore,
     JSON.stringify(parsed),

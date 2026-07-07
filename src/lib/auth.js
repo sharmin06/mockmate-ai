@@ -21,17 +21,42 @@ export function verifyToken(token) {
 }
 
 export function getUserFromRequest(req) {
-  const authHeader = req.headers.get("authorization");
 
-  if (!authHeader) {
-    return null;
+  let token = null;
+
+
+  // 1. Try HttpOnly cookie first
+  const cookieHeader = req.headers.get("cookie");
+
+  if (cookieHeader) {
+
+    const cookies = Object.fromEntries(
+      cookieHeader
+        .split("; ")
+        .map(cookie => cookie.split("="))
+    );
+
+    token = cookies.mockmate_token;
   }
 
-  const token = authHeader.split(" ")[1];
+
+  // 2. Fallback to Authorization header
+  // (keep this temporarily so existing frontend doesn't break)
+  if (!token) {
+
+    const authHeader = req.headers.get("authorization");
+
+    if (authHeader) {
+      token = authHeader.split(" ")[1];
+    }
+
+  }
+
 
   if (!token) {
     return null;
   }
+
 
   try {
     return verifyToken(token);
