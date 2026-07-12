@@ -43,9 +43,7 @@ const [seconds,setSeconds]=useState(0);
 
 const [feedback, setFeedback] = useState(null);
 
-const [question, setQuestion] = useState("");
-
-const [loadingQuestion, setLoadingQuestion] = useState(false);
+const [loadingInterview, setLoadingInterview] = useState(false);
 
 const [evaluating, setEvaluating] = useState(false);
 
@@ -63,41 +61,11 @@ return ()=>clearInterval(timer);
 
 },[screen]);
 
-const generateQuestion = async (questionNo, previousAnswers = []) => {
-  try {
-    setLoadingQuestion(true);
-    const token = localStorage.getItem("mockmate_token");
-    const res = await fetch("/api/generate-question", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Authorization": `Bearer ${token}`,
-      },
-      body: JSON.stringify({
-        role,
-        difficulty,
-        questionNumber: questionNo,
-        previousAnswers,
-      }),
-    });
-
-    const data = await res.json();
-
-    if (data.success) {
-      setQuestion(data.question);
-    }
-
-  } catch (err) {
-    console.log(err);
-  } finally {
-    setLoadingQuestion(false);
-  }
-};
 
 const generateInterview = async () => {
   try {
 
-    setLoadingQuestion(true);
+    setLoadingInterview(true);
 
     const token = localStorage.getItem("mockmate_token");
 
@@ -133,7 +101,7 @@ const generateInterview = async () => {
 
   } finally {
 
-    setLoadingQuestion(false);
+    setLoadingInterview(false);
 
   }
 };
@@ -228,26 +196,44 @@ if(screen==="setup"){
 
 return(
 
-<main className="min-h-screen bg-gradient-to-br from-black via-slate-950 to-indigo-950 text-white flex items-center justify-center px-6">
+<main className="min-h-screen bg-[#0F0A0D] text-white flex items-center justify-center px-6 relative overflow-hidden">
 
-<div className="w-full max-w-xl bg-white/5 border border-white/10 rounded-3xl p-10">
 
-<h1 className="text-4xl font-bold text-center mb-10">
-MockMate AI Interview
+<div className="absolute inset-0 pointer-events-none">
+  <div className="absolute top-[-200px] left-1/2 w-[500px] h-[500px] -translate-x-1/2 bg-pink-600 blur-[180px] opacity-20" />
+</div>
+
+
+
+<div className="relative w-full max-w-xl bg-[#181118] border border-white/10 rounded-3xl p-10">
+
+
+<h1 className="text-4xl font-bold text-center mb-3">
+Mock Interview Setup
 </h1>
+
+
+<p className="text-center text-gray-400 mb-10">
+Choose your role and difficulty to begin your practice session.
+</p>
+
+
 
 <div className="space-y-6">
 
+
+
 <div>
 
-<p className="mb-2">
+<p className="mb-2 text-sm text-gray-400">
 Select Role
 </p>
+
 
 <select
 value={role}
 onChange={(e)=>setRole(e.target.value)}
-className="w-full bg-black/30 border border-white/10 rounded-xl p-4"
+className="w-full bg-black/30 border border-white/10 rounded-xl p-4 outline-none focus:border-pink-500"
 >
 
 {roles.map((r)=>(
@@ -268,55 +254,71 @@ className="text-black"
 
 </div>
 
+
+
+
+
 <div>
 
-<p className="mb-2">
+<p className="mb-2 text-sm text-gray-400">
 Difficulty
 </p>
+
 
 <select
 value={difficulty}
 onChange={(e)=>setDifficulty(e.target.value)}
-className="w-full bg-black/30 border border-white/10 rounded-xl p-4"
+className="w-full bg-black/30 border border-white/10 rounded-xl p-4 outline-none focus:border-pink-500"
 >
+
 
 <option className="text-black">
 Easy
 </option>
 
+
 <option className="text-black">
 Medium
 </option>
+
 
 <option className="text-black">
 Hard
 </option>
 
+
 </select>
 
+
 </div>
+
+
+
 
 <button
 onClick={async () => {
 
-  setScreen("interview");
+setScreen("interview");
+setCurrentQuestion(0);
+setAnswers([]);
+setAnswer("");
 
-  setCurrentQuestion(0);
-
-  setAnswers([]);
-
-  setAnswer("");
-  await generateInterview();
+await generateInterview();
 
 }}
-className="w-full py-4 rounded-2xl bg-blue-600 hover:bg-blue-500"
+className="w-full py-4 rounded-2xl bg-pink-600 hover:bg-pink-500 transition font-semibold"
 >
+
 Start Interview
+
 </button>
 
-</div>
 
 </div>
+
+
+</div>
+
 
 </main>
 
@@ -328,21 +330,34 @@ if (evaluating) {
 
   return (
 
-    <main className="min-h-screen bg-gradient-to-br from-black via-slate-950 to-indigo-950 flex items-center justify-center">
+    <main className="min-h-screen bg-[#0F0A0D] flex items-center justify-center text-white relative overflow-hidden">
 
-      <div className="text-center">
 
-        <div className="animate-spin rounded-full h-20 w-20 border-b-4 border-blue-500 mx-auto"></div>
+      <div className="absolute inset-0 pointer-events-none">
+        <div className="absolute top-[-200px] left-1/2 w-[500px] h-[500px] -translate-x-1/2 bg-pink-600 blur-[180px] opacity-20" />
+      </div>
 
-        <h1 className="text-3xl font-bold text-white mt-8">
-          🤖 AI is Evaluating Your Interview...
+
+
+      <div className="relative text-center">
+
+
+        <div className="animate-spin rounded-full h-20 w-20 border-b-4 border-pink-500 mx-auto">
+        </div>
+
+
+        <h1 className="text-3xl font-bold mt-8">
+          Evaluating Your Interview
         </h1>
 
+
         <p className="text-gray-400 mt-4">
-          Please wait while Gemini analyzes your responses.
+          Analyzing your responses and generating performance insights.
         </p>
 
+
       </div>
+
 
     </main>
 
@@ -354,11 +369,11 @@ if(screen==="interview"){
 
 return(
 
-<main className="min-h-screen bg-gradient-to-br from-black via-slate-950 to-indigo-950 text-white">
+<main className="min-h-screen bg-[#0F0A0D] text-white">
 
 {/* HEADER */}
 
-<div className="border-b border-white/10 bg-white/5">
+<div className="border-b border-white/10 bg-[#181118]">
 
 <div className="max-w-7xl mx-auto px-8 py-5 flex justify-between items-center">
 
@@ -390,7 +405,7 @@ Elapsed Time
 
 <button
 onClick={()=>router.push("/dashboard")}
-className="px-5 py-3 rounded-xl bg-red-600 hover:bg-red-500"
+className="px-5 py-3 rounded-xl bg-red-500/10 border border-red-500/30 text-red-300 hover:bg-red-500/20 transition"
 >
 
 Exit
@@ -408,7 +423,7 @@ Exit
 
 {/* LEFT PANEL */}
 
-<div className="bg-white/5 border border-white/10 rounded-3xl p-6">
+<div className="bg-[#181118] border border-white/10 rounded-3xl p-6">
 
 <h2 className="text-xl font-semibold mb-6">
 Progress
@@ -424,10 +439,10 @@ className={`p-3 rounded-xl font-medium
 
 ${
 index < currentQuestion
-? "bg-green-600"
+? "bg-emerald-600"
 : index === currentQuestion
-? "bg-blue-600"
-: "bg-white/5"
+? "bg-pink-600"
+: "bg-black/30"
 }
 `}
 >
@@ -447,7 +462,7 @@ Question {index + 1}
 
 {/* CENTER */}
 
-<div className="lg:col-span-2 bg-white/5 border border-white/10 rounded-3xl p-8">
+<div className="lg:col-span-2 bg-[#181118] border border-white/10 rounded-3xl p-8">
 
 <div className="flex justify-between mb-8">
 
@@ -462,11 +477,11 @@ Question {currentQuestion+1}
 </div>
 
 
-<div className="bg-black/30 border border-white/10 rounded-3xl p-8 mb-8">
+<div className="bg-black/40 border border-white/10 rounded-3xl p-8 mb-8">
 
 <p className="text-xl leading-relaxed text-gray-200">
 
-{loadingQuestion
+{loadingInterview
   ? "Generating interview..."
   : questions.length > 0
     ? questions[currentQuestion].question
@@ -487,7 +502,7 @@ onChange={(e)=>setAnswer(e.target.value)}
 
 placeholder="Write your answer here..."
 
-className="w-full bg-black/30 border border-white/10 rounded-3xl p-6 outline-none resize-none"
+className="w-full bg-black/40 border border-white/10 rounded-3xl p-6 outline-none resize-none focus:border-pink-500 focus:ring-2 focus:ring-pink-500/20 transition"
 
 />
 
@@ -503,12 +518,9 @@ Previous
 
 <button
 onClick={handleNext}
-disabled={loadingQuestion}
-className="px-8 py-3 rounded-xl bg-blue-600 hover:bg-blue-500"
+className="px-8 py-3 rounded-xl bg-pink-600 hover:bg-pink-500 transition font-semibold"
 >
-
-{loadingQuestion ? "Loading..." : "Submit Answer"}
-
+Submit Answer
 </button>
 
 </div>
@@ -518,7 +530,7 @@ className="px-8 py-3 rounded-xl bg-blue-600 hover:bg-blue-500"
 
 {/* RIGHT PANEL */}
 
-<div className="bg-white/5 border border-white/10 rounded-3xl p-6">
+<div className="bg-[#181118] border border-white/10 rounded-3xl p-6">
 
 <h2 className="text-xl font-semibold mb-6">
 Interview Status
@@ -592,7 +604,7 @@ Remaining
 Status
 </p>
 
-<h3 className="text-green-400">
+<h3 className="text-pink-400">
 In Progress
 </h3>
 

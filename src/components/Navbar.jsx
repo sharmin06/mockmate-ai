@@ -7,60 +7,55 @@ export default function Navbar() {
 
   return (
     <header className="sticky top-0 z-50">
-      
-      {/* glass background layer */}
-      <div className="backdrop-blur-xl bg-black/40 border-b border-white/10">
-        
+
+      <div className="backdrop-blur-xl bg-[#0F0A0D]/80 border-b border-white/10">
+
         <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
 
-          {/* LOGO */}
           <div
             onClick={() => router.push("/")}
-            className="font-bold text-lg cursor-pointer tracking-tight"
+            className="font-bold text-lg cursor-pointer"
           >
-            MockMate <span className="text-blue-400">AI</span>
+            MockMate <span className="text-pink-400">AI</span>
           </div>
 
-          {/* CENTER NAV */}
-          <nav className="hidden md:flex items-center gap-8 text-sm text-gray-300">
-            <button
-              onClick={() => {
-                const el = document.getElementById("features");
-                if (el) el.scrollIntoView({ behavior: "smooth" });
-              }}
-              className="hover:text-white transition"
-            >
+
+          <nav className="hidden md:flex gap-8 text-sm text-gray-300">
+
+            <button className="hover:text-pink-400 transition">
               Features
             </button>
 
             <button
               onClick={() => router.push("/dashboard")}
-              className="hover:text-white transition"
+              className="hover:text-pink-400 transition"
             >
               Dashboard
             </button>
 
             <button
               onClick={() => router.push("/interview")}
-              className="hover:text-white transition"
+              className="hover:text-pink-400 transition"
             >
               Interview
             </button>
+
           </nav>
 
-          {/* RIGHT CTA */}
-          <div className="flex items-center gap-3">
+
+          <div className="flex gap-3">
 
             <button
               onClick={() => router.push("/login")}
-              className="text-sm px-4 py-2 rounded-lg bg-white/5 border border-white/10 hover:bg-white/10 transition"
+              className="px-4 py-2 rounded-lg border border-white/10 bg-white/5 hover:bg-white/10"
             >
               Login
             </button>
 
+
             <button
               onClick={() => router.push("/register")}
-              className="text-sm px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 transition font-medium"
+              className="px-4 py-2 rounded-lg bg-pink-600 hover:bg-pink-500"
             >
               Get Started
             </button>
@@ -68,7 +63,9 @@ export default function Navbar() {
           </div>
 
         </div>
+
       </div>
+
     </header>
   );
 }

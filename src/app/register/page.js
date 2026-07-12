@@ -17,7 +17,6 @@ export default function RegisterPage() {
     e.preventDefault();
     setError("");
 
-    // frontend validation only
     if (!name || !email || !password) {
       setError("Please fill in all fields");
       return;
@@ -47,7 +46,6 @@ export default function RegisterPage() {
         return;
       }
 
-      // go to login after success (your existing flow)
       router.push("/login");
 
     } catch (err) {
@@ -58,98 +56,139 @@ export default function RegisterPage() {
   };
 
   return (
-    <main className="min-h-screen flex items-center justify-center bg-gradient-to-br from-black via-slate-950 to-indigo-950 text-white px-6">
+    <main className="min-h-screen flex items-center justify-center bg-[#0F0A0D] text-white px-6 relative overflow-hidden">
 
-      {/* background glow */}
-      <div className="absolute inset-0 pointer-events-none opacity-30">
-        <div className="absolute top-[-200px] left-1/2 w-[500px] h-[500px] -translate-x-1/2 bg-purple-600 blur-[160px]" />
+
+      {/* Background glow */}
+      <div className="absolute inset-0 pointer-events-none">
+        <div className="absolute top-[-200px] left-1/2 w-[500px] h-[500px] -translate-x-1/2 bg-pink-600 blur-[180px] opacity-20" />
       </div>
+
+
 
       <div className="relative w-full max-w-md">
 
-        {/* card */}
-        <div className="rounded-2xl border border-white/10 bg-white/5 backdrop-blur-xl p-8 shadow-2xl">
 
-          {/* header */}
+        {/* Card */}
+        <div className="rounded-2xl border border-white/10 bg-[#181118] p-8 shadow-2xl">
+
+
+          {/* Header */}
           <div className="text-center">
+
             <h1 className="text-3xl font-bold">
-              Create account
+              Create your account
             </h1>
 
+
             <p className="text-gray-400 text-sm mt-2">
-              Start your AI interview preparation journey
+              Start preparing for technical interviews smarter
             </p>
+
           </div>
 
-          {/* form */}
+
+
           <form onSubmit={handleRegister} className="mt-8 space-y-4">
 
-            {/* name */}
+
+            {/* Name */}
             <div>
-              <label className="text-xs text-gray-400">Full Name</label>
+
+              <label className="text-xs text-gray-400">
+                Full Name
+              </label>
+
               <input
                 type="text"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="John Doe"
-                className="w-full mt-1 px-4 py-3 rounded-xl bg-black/40 border border-white/10 outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 transition"
+                className="w-full mt-1 px-4 py-3 rounded-xl bg-black/30 border border-white/10 outline-none focus:border-pink-500 focus:ring-2 focus:ring-pink-500/20 transition text-white"
               />
+
             </div>
 
-            {/* email */}
+
+
+            {/* Email */}
             <div>
-              <label className="text-xs text-gray-400">Email</label>
+
+              <label className="text-xs text-gray-400">
+                Email
+              </label>
+
               <input
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@example.com"
-                className="w-full mt-1 px-4 py-3 rounded-xl bg-black/40 border border-white/10 outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 transition"
+                className="w-full mt-1 px-4 py-3 rounded-xl bg-black/30 border border-white/10 outline-none focus:border-pink-500 focus:ring-2 focus:ring-pink-500/20 transition text-white"
               />
+
             </div>
 
-            {/* password */}
+
+
+            {/* Password */}
             <div>
-              <label className="text-xs text-gray-400">Password</label>
+
+              <label className="text-xs text-gray-400">
+                Password
+              </label>
+
               <input
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
-                className="w-full mt-1 px-4 py-3 rounded-xl bg-black/40 border border-white/10 outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 transition"
+                className="w-full mt-1 px-4 py-3 rounded-xl bg-black/30 border border-white/10 outline-none focus:border-pink-500 focus:ring-2 focus:ring-pink-500/20 transition text-white"
               />
+
             </div>
 
-            {/* error */}
+
+
             {error && (
               <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-red-300 text-sm">
                 {error}
               </div>
             )}
 
-            {/* button */}
+
+
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-3 rounded-xl bg-purple-600 hover:bg-purple-500 transition font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
+              className="w-full py-3 rounded-xl bg-pink-600 hover:bg-pink-500 transition font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {loading ? "Creating account..." : "Create account"}
             </button>
+
+
           </form>
 
-          {/* footer */}
+
+
           <p className="text-center text-sm text-gray-500 mt-6">
+
             Already have an account?{" "}
+
             <span
               onClick={() => router.push("/login")}
-              className="text-purple-400 hover:text-purple-300 cursor-pointer"
+              className="text-pink-400 hover:text-pink-300 cursor-pointer"
             >
               Sign in
             </span>
+
           </p>
 
+
         </div>
+
+
       </div>
+
     </main>
   );
 }
