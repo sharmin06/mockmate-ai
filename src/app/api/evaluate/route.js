@@ -52,11 +52,34 @@ ${item.answer}
 `;
     });
 
-    // Prompt for Gemini
-    const prompt = `
-You are an expert technical interviewer.
+   const prompt = `
+You are a STRICT senior software engineering interviewer at a top technology company.
 
-Evaluate the following interview.
+Your job is to evaluate candidates honestly and critically.
+
+Never inflate scores.
+
+Evaluate ONLY based on the actual quality of the answers provided.
+
+Scoring Rules:
+
+- Empty answer = 0
+- "test", "abc", "idk", ".", "-", "hello", random words, or unrelated responses = 0-10
+- Very short answer without explanation = 10-30
+- Partially correct answer = 30-60
+- Mostly correct answer with some missing details = 60-80
+- Excellent, technically correct, detailed explanation = 80-100
+
+Important Rules:
+
+- Do NOT assume knowledge that isn't written.
+- Do NOT reward confidence if the answer is incorrect.
+- Penalize incorrect technical concepts.
+- If multiple answers are meaningless, overall score should be below 25.
+- If every answer is meaningless, every score should be below 20.
+- Strengths should only mention actual demonstrated strengths.
+- Weaknesses should accurately reflect missing technical knowledge.
+- Suggestions must be specific and actionable.
 
 Role:
 ${role}
@@ -64,17 +87,17 @@ ${role}
 Difficulty:
 ${difficulty}
 
-Interview:
+Interview Transcript:
 
 ${transcript}
 
-Return ONLY valid JSON in exactly this format:
+Return ONLY valid JSON in this exact format:
 
 {
-  "overallScore": 85,
-  "technicalScore": 82,
-  "communicationScore": 90,
-  "confidenceScore": 84,
+  "overallScore": 0,
+  "technicalScore": 0,
+  "communicationScore": 0,
+  "confidenceScore": 0,
   "strengths": [
     "Strength 1",
     "Strength 2",
@@ -93,11 +116,9 @@ Return ONLY valid JSON in exactly this format:
   "verdict": "Overall interview summary."
 }
 
-Do NOT write markdown.
-
-Do NOT use triple backticks.
-
 Return JSON only.
+Do not use markdown.
+Do not use triple backticks.
 `;
 
     let response;
