@@ -94,6 +94,7 @@ const res = await fetch(`/api/interviews`, {
     : 0;
 
   const latest = interviews[0];
+  
 
   if (loading) {
   return (
@@ -109,143 +110,274 @@ return (
     <div className="max-w-7xl mx-auto px-6 py-10">
 
 
-      {/* HEADER */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+      {/* HERO */}
+
+<div className="relative overflow-hidden rounded-3xl border border-white/10 bg-[#181118] p-8">
+
+  {/* background glow */}
+  <div className="absolute -top-24 -right-24 h-64 w-64 rounded-full bg-pink-500/10 blur-3xl"></div>
+
+  <div className="relative z-10 flex flex-col lg:flex-row justify-between gap-8">
+
+    <div>
+
+      <p className="text-pink-400 font-medium">
+        AI Interview Dashboard
+      </p>
+
+      <h1 className="text-4xl font-bold mt-3">
+        Welcome back, {user?.name}
+      </h1>
+
+      <p className="text-gray-400 mt-4 max-w-2xl leading-7">
+
+        Continue sharpening your interview skills with AI-powered mock interviews,
+        personalized feedback and detailed performance analysis.
+
+      </p>
+
+      <div className="mt-8 flex gap-4">
+
+        <button
+ onClick={() => router.push("/profile")}
+ className="px-5 py-2 rounded-xl bg-pink-500/10 border border-pink-500/30 hover:bg-pink-500/20 transition"
+>
+ Profile
+</button>
+
+        <button
+          onClick={() => router.push("/interview")}
+          className="px-7 py-3 rounded-xl bg-pink-600 hover:bg-pink-500 transition font-semibold"
+        >
+          Start Interview
+        </button>
+
+        <button
+          onClick={handleLogout}
+          className="px-7 py-3 rounded-xl border border-red-500/30 bg-red-500/10 hover:bg-red-500/20 transition"
+        >
+          Logout
+        </button>
+
+      </div>
+
+    </div>
+
+    {/* AI Coach */}
+
+    <div className="lg:w-[340px] rounded-2xl bg-[#23161F] border border-pink-500/20 p-6">
+
+      <p className="text-pink-400 font-medium">
+        AI Coach
+      </p>
+
+      <h3 className="text-xl font-semibold mt-3">
+        Current Assessment
+      </h3>
+
+      <p className="text-gray-400 mt-4 leading-7">
+
+        {total === 0
+          ? "Complete your first interview to receive personalized coaching."
+          : avgScore >= 75
+          ? "You're performing well. Focus on consistency and deeper technical explanations."
+          : avgScore >= 50
+          ? "You're making good progress. Strengthen your technical concepts to improve."
+          : "Build confidence by completing more interview practice sessions."}
+
+      </p>
+
+    </div>
+
+  </div>
+
+</div>
+
+
+      {/* ANALYTICS */}
+
+<div className="grid lg:grid-cols-4 gap-6 mt-10">
+
+  <StatCard
+    title="Total Interviews"
+    value={total}
+    subtitle="Completed Sessions"
+    accent="pink"
+  />
+
+  <StatCard
+    title="Average Score"
+    value={`${avgScore}%`}
+    subtitle="Overall Performance"
+    accent="blue"
+  />
+
+  <StatCard
+    title="Best Score"
+    value={`${best}%`}
+    subtitle="Highest Achievement"
+    accent="green"
+  />
+
+  <StatCard
+    title="Latest Score"
+    value={`${latest?.overallScore || 0}%`}
+    subtitle="Most Recent Interview"
+    accent="purple"
+  />
+
+</div>
+
+
+
+
+     {/* PERFORMANCE ANALYTICS */}
+
+<div className="grid lg:grid-cols-3 gap-6 mt-10">
+
+  {/* LEFT */}
+
+  <div className="lg:col-span-2 rounded-3xl bg-[#181118] border border-white/10 p-8">
+
+    <p className="text-pink-400 font-medium">
+      AI Performance Analysis
+    </p>
+
+    <h2 className="text-2xl font-bold mt-2">
+      Your Interview Progress
+    </h2>
+
+    <p className="text-gray-400 mt-2">
+      Generated from your latest interview performance.
+    </p>
+
+    <div className="mt-8 space-y-7">
+
+      <Skill
+        label="Overall Progress"
+        value={avgScore}
+      />
+
+      <Skill
+        label="Communication"
+        value={latest?.communicationScore || 0}
+      />
+
+      <Skill
+        label="Technical Knowledge"
+        value={latest?.technicalScore || 0}
+      />
+
+      <Skill
+        label="Confidence"
+        value={latest?.confidenceScore || 0}
+      />
+
+    </div>
+
+  </div>
+
+
+
+  {/* RIGHT */}
+
+  <div className="rounded-3xl bg-[#181118] border border-white/10 p-8">
+
+    <p className="text-pink-400 font-medium">
+      Recommendation
+    </p>
+
+    <h2 className="text-xl font-bold mt-3">
+      AI Coach
+    </h2>
+
+    <div className="mt-6 space-y-6">
+
+      {total === 0 && (
 
         <div>
-          <h1 className="text-3xl font-bold">
-            Welcome back, {user?.name}
-          </h1>
 
-          <p className="text-gray-400 mt-2">
-            Track your interview progress and improve your performance
+          <p className="text-gray-400 leading-7">
+
+            Complete your first interview to unlock
+            personalized recommendations.
+
           </p>
-        </div>
-
-
-        <div className="flex gap-3">
-
-          <button
-            onClick={() => router.push("/interview")}
-            className="px-5 py-2 rounded-xl bg-pink-600 hover:bg-pink-500 transition font-medium"
-          >
-            Start Interview
-          </button>
-
-
-          <button
-            onClick={handleLogout}
-            className="px-5 py-2 rounded-xl bg-red-500/10 border border-red-500/30 text-red-300 hover:bg-red-500/20 transition"
-          >
-            Logout
-          </button>
-
-        </div>
-
-      </div>
-
-
-
-      {/* STATS */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mt-10">
-
-        <StatCard label="Total Interviews" value={total} />
-        <StatCard label="Average Score" value={`${avgScore}%`} />
-        <StatCard label="Best Score" value={`${best}%`} />
-        <StatCard label="Latest Score" value={`${latest?.overallScore || 0}%`} />
-
-      </div>
-
-
-
-
-      {/* AI INSIGHT */}
-      <div className="mt-10 p-6 rounded-2xl bg-[#181118] border border-white/10">
-
-        <h2 className="text-lg font-semibold mb-4">
-          Performance Insight
-        </h2>
-
-
-        {total === 0 ? (
-
-          <p className="text-gray-400">
-            Complete your first interview to generate performance insights.
-          </p>
-
-        ) : (
-
-          <div className="space-y-3 text-sm text-gray-300">
-
-            {avgScore >= 75 && (
-              <p className="text-emerald-400">
-                Strong performance. Keep refining your interview skills.
-              </p>
-            )}
-
-
-            {avgScore < 75 && avgScore >= 50 && (
-              <p className="text-yellow-400">
-                Good progress. Focus on improving technical depth.
-              </p>
-            )}
-
-
-            {avgScore < 50 && (
-              <p className="text-red-400">
-                More practice is recommended to improve confidence.
-              </p>
-            )}
-
-
-            <p>
-              Latest interview score:{" "}
-              <span className="text-pink-400 font-semibold">
-                {latest?.overallScore || 0}%
-              </span>
-            </p>
-
-
-          </div>
-
-        )}
-
-      </div>
-
-
-
-
-
-      {/* SKILL BREAKDOWN */}
-      {latest && (
-
-        <div className="mt-10 p-6 rounded-2xl bg-[#181118] border border-white/10">
-
-          <h2 className="text-lg font-semibold mb-6">
-            Latest Interview Skills
-          </h2>
-
-
-          <Skill 
-            label="Communication" 
-            value={latest.communicationScore} 
-          />
-
-          <Skill 
-            label="Technical Knowledge" 
-            value={latest.technicalScore} 
-          />
-
-          <Skill 
-            label="Confidence" 
-            value={latest.confidenceScore} 
-          />
 
         </div>
 
       )}
 
+      {total > 0 && (
 
+        <>
+
+          <div>
+
+            <p className="text-sm text-gray-500">
+
+              Current Level
+
+            </p>
+
+            <p className="text-lg font-semibold mt-1">
+
+              {avgScore >= 80
+                ? "Advanced"
+                : avgScore >= 60
+                ? "Intermediate"
+                : "Beginner"}
+
+            </p>
+
+          </div>
+
+          <div>
+
+            <p className="text-sm text-gray-500">
+
+              Focus Area
+
+            </p>
+
+            <p className="mt-1 text-gray-300">
+
+              {latest?.technicalScore <
+              latest?.communicationScore
+
+                ? "Improve technical explanations and provide more detailed examples."
+
+                : "Work on confidence and communication while answering questions."}
+
+            </p>
+
+          </div>
+
+          <div>
+
+            <p className="text-sm text-gray-500">
+
+              Suggested Action
+
+            </p>
+
+            <p className="mt-1 text-gray-300">
+
+              Complete another mock interview to improve your consistency.
+
+            </p>
+
+          </div>
+
+        </>
+
+      )}
+
+    </div>
+
+  </div>
+
+</div>
 
 
 
@@ -276,32 +408,71 @@ return (
 
             {interviews.map((item, i) => (
 
-              <div
-                key={i}
-                className="flex items-center justify-between p-5 rounded-2xl bg-[#181118] border border-white/10 hover:border-pink-500/30 transition"
-              >
-
-                <div>
-
-                  <p className="font-semibold">
-                    {item.role || "Interview"}
-                  </p>
-
-                  <p className="text-sm text-gray-400">
-                    Score: {item.overallScore}%
-                  </p>
-
-                </div>
+<div
+key={i}
+className="flex items-center justify-between p-5 rounded-2xl bg-[#181118] border border-white/10 hover:border-pink-500/30 transition"
+>
 
 
-                <span className="text-xs text-gray-500">
-                  {new Date(item.created_at).toLocaleString()}
-                </span>
+<div>
+
+<p className="font-semibold">
+{item.role || "Interview"}
+</p>
 
 
-              </div>
+<p className="text-sm text-gray-400">
+Score: {item.overallScore}%
+</p>
 
-            ))}
+
+<p className="text-xs text-gray-500 mt-1">
+{new Date(item.created_at).toLocaleString()}
+</p>
+
+
+</div>
+
+
+
+
+<button
+
+onClick={()=>{
+
+localStorage.setItem(
+"mockmate_result",
+JSON.stringify({
+overallScore:item.overallScore,
+technicalScore:item.technicalScore,
+communicationScore:item.communicationScore,
+confidenceScore:item.confidenceScore,
+strengths:item.strengths,
+weaknesses:item.weaknesses,
+suggestions:item.suggestions,
+verdict:item.verdict
+})
+);
+
+
+router.push("/interview/result");
+
+
+}}
+
+className="px-4 py-2 rounded-xl bg-pink-500/10 border border-pink-500/30 text-pink-300 hover:bg-pink-500/20 transition text-sm"
+
+>
+
+View Result →
+
+</button>
+
+
+
+</div>
+
+))}
 
 
           </div>
@@ -321,19 +492,42 @@ return (
 /* UI COMPONENTS */
 
 
-function StatCard({ label, value }) {
+function StatCard({ title, value, subtitle, accent }) {
+
+  const colors = {
+    pink: "from-pink-500/20 to-pink-500/5 border-pink-500/20",
+    blue: "from-sky-500/20 to-sky-500/5 border-sky-500/20",
+    green: "from-emerald-500/20 to-emerald-500/5 border-emerald-500/20",
+    purple: "from-violet-500/20 to-violet-500/5 border-violet-500/20",
+  };
 
   return (
 
-    <div className="p-6 rounded-2xl bg-[#181118] border border-white/10 hover:border-pink-500/30 transition">
+    <div
+      className={`
+      rounded-3xl
+      border
+      bg-gradient-to-br
+      ${colors[accent]}
+      p-6
+      transition-all
+      duration-300
+      hover:-translate-y-1
+      hover:shadow-lg
+      `}
+    >
 
       <p className="text-gray-400 text-sm">
-        {label}
+        {title}
       </p>
 
-      <h3 className="text-2xl font-bold mt-2 text-white">
+      <h2 className="text-4xl font-bold mt-4">
         {value}
-      </h3>
+      </h2>
+
+      <p className="text-gray-500 text-sm mt-2">
+        {subtitle}
+      </p>
 
     </div>
 
@@ -341,34 +535,36 @@ function StatCard({ label, value }) {
 
 }
 
-
-
 function Skill({ label, value = 0 }) {
 
   return (
 
-    <div className="mb-4">
+    <div>
 
+      <div className="flex justify-between mb-2">
 
-      <div className="flex justify-between text-sm text-gray-400">
+        <span className="text-gray-300">
 
-        <span>{label}</span>
+          {label}
 
-        <span>{value}%</span>
+        </span>
+
+        <span className="text-pink-400 font-medium">
+
+          {value}%
+
+        </span>
 
       </div>
 
-
-
-      <div className="w-full h-2 bg-black/40 rounded-full mt-2">
+      <div className="h-3 rounded-full bg-[#2B2028] overflow-hidden">
 
         <div
-          className="h-full bg-gradient-to-r from-pink-500 to-rose-400 rounded-full transition-all"
+          className="h-full rounded-full bg-gradient-to-r from-pink-500 to-rose-400 transition-all duration-700"
           style={{ width: `${value}%` }}
         />
 
       </div>
-
 
     </div>
 
