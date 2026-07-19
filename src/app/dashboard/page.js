@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import PerformanceChart from "@/components/PerformanceChart";
 
 export default function Dashboard() {
   const router = useRouter();
@@ -228,7 +229,11 @@ return (
 
 </div>
 
+{/* PERFORMANCE GRAPH */}
 
+<div className="mt-10">
+  <PerformanceChart interviews={interviews} />
+</div>
 
 
      {/* PERFORMANCE ANALYTICS */}
