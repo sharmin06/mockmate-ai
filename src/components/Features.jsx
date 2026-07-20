@@ -1,84 +1,282 @@
 export default function Features() {
+
   const features = [
-    "AI Dynamic Questions",
-    "Real-Time Evaluation",
-    "Performance Analytics",
-    "Interview History",
-    "Adaptive Difficulty",
-    "Confidence Tracking",
+    {
+      title: "AI Interviews",
+      description:
+        "Practice realistic technical and HR interviews powered by AI.",
+    },
+    {
+      title: "Role Preparation",
+      description:
+        "Train for specific roles like Frontend, Backend, and Software Engineering.",
+    },
+    {
+      title: "Smart Feedback",
+      description:
+        "Get insights on communication, confidence, and technical accuracy.",
+    },
+    {
+      title: "Performance Analytics",
+      description:
+        "Track your improvement and identify areas to improve.",
+    },
   ];
 
+
   return (
-    <div>
 
-      <div id="features"></div>
-
-
-      <h2 className="text-4xl font-bold text-center text-white">
-        Built for Real Interview Mastery
-      </h2>
-
-
-      <p className="text-center text-gray-400 mt-4">
-        Everything you need to simulate real-world interviews
-      </p>
+    <section
+      id="features"
+      className="
+        relative
+        py-16
+        overflow-hidden
+      "
+    >
 
 
 
-      <div className="mt-12 grid md:grid-cols-3 gap-6">
+      <header
+        className="
+          max-w-2xl
+          mx-auto
+          text-center
+        "
+      >
+
+        <p
+          className="
+            text-pink-400
+            text-xs
+            uppercase
+            tracking-widest
+            font-semibold
+          "
+        >
+          Platform Features
+        </p>
 
 
-        <div className="md:col-span-2 p-6 rounded-2xl bg-[#181118] border border-white/10 hover:border-pink-500/40 transition">
+        <h2
+          className="
+            mt-3
+            text-3xl
+            md:text-4xl
+            font-black
+            text-white
+          "
+        >
+          Everything You Need To
+          Crack Your Interview
+        </h2>
 
-          <h3 className="font-semibold text-xl text-white">
-            {features[0]}
-          </h3>
 
-          <p className="text-gray-400 mt-2">
-            AI generates realistic interview questions based on role and performance.
-          </p>
+        <p
+          className="
+            mt-4
+            text-gray-400
+          "
+        >
+          MockMate combines AI simulation, feedback,
+          and analytics into one interview preparation system.
+        </p>
+
+
+      </header>
+
+
+
+
+
+
+      <div
+        className="
+          relative
+          mt-14
+          max-w-5xl
+          mx-auto
+          grid
+          md:grid-cols-2
+          gap-8
+          items-center
+        "
+      >
+
+
+
+
+        {/* Center AI Core */}
+
+
+        <div
+          className="
+            hidden
+            md:flex
+            absolute
+            left-1/2
+            top-1/2
+            -translate-x-1/2
+            -translate-y-1/2
+            h-40
+            w-40
+            rounded-full
+            bg-pink-500/10
+            border
+            border-pink-500/30
+            backdrop-blur-xl
+            items-center
+            justify-center
+            shadow-xl
+            shadow-pink-500/20
+          "
+        >
+
+          <div
+            className="
+              h-28
+              w-28
+              rounded-full
+              bg-[#181118]
+              border
+              border-pink-500/20
+              flex
+              items-center
+              justify-center
+              text-center
+            "
+          >
+
+            <span
+              className="
+                text-white
+                font-black
+                text-lg
+              "
+            >
+              MockMate
+              <span className="text-pink-400">
+                AI
+              </span>
+            </span>
+
+
+          </div>
 
         </div>
 
 
 
-        <div className="p-6 rounded-2xl bg-[#181118] border border-white/10 hover:border-pink-500/40 transition">
-
-          <h3 className="font-semibold text-white">
-            {features[1]}
-          </h3>
-
-        </div>
 
 
 
-        <div className="p-6 rounded-2xl bg-[#181118] border border-white/10 hover:border-pink-500/40 transition">
-
-          <h3 className="font-semibold text-white">
-            {features[2]}
-          </h3>
-
-        </div>
 
 
-
-        <div className="md:col-span-2 p-6 rounded-2xl bg-[#181118] border border-white/10 hover:border-pink-500/40 transition">
-
-          <h3 className="font-semibold text-xl text-white">
-            {features[3]}
-          </h3>
+        {
+          features.map((feature,index)=>(
 
 
-          <p className="text-gray-400 mt-2">
-            Track every interview attempt and improvement over time.
-          </p>
+            <article
+              key={index}
+              className="
+                group
+                relative
+                rounded-full
+                border
+                border-white/10
+                bg-white/[0.04]
+                backdrop-blur-xl
+                p-6
+                hover:border-pink-500/40
+                transition
+                duration-300
+              "
+            >
 
-        </div>
+
+              <div
+                className="
+                  flex
+                  items-center
+                  gap-5
+                "
+              >
+
+
+                <div
+                  className="
+                    h-12
+                    w-12
+                    shrink-0
+                    rounded-full
+                    bg-pink-500/10
+                    border
+                    border-pink-500/20
+                    flex
+                    items-center
+                    justify-center
+                    text-pink-400
+                    font-bold
+                  "
+                >
+
+                  0{index+1}
+
+                </div>
+
+
+
+
+
+                <div>
+
+
+                  <h3
+                    className="
+                      text-lg
+                      font-bold
+                      text-white
+                    "
+                  >
+                    {feature.title}
+                  </h3>
+
+
+
+                  <p
+                    className="
+                      mt-1
+                      text-sm
+                      text-gray-400
+                    "
+                  >
+                    {feature.description}
+                  </p>
+
+
+                </div>
+
+
+              </div>
+
+
+
+            </article>
+
+
+          ))
+        }
+
 
 
       </div>
 
 
-    </div>
+
+
+
+    </section>
+
   );
+
 }

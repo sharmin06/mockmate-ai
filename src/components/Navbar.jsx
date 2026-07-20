@@ -2,70 +2,307 @@
 
 import { useRouter } from "next/navigation";
 
+
 export default function Navbar() {
+
   const router = useRouter();
 
+
+  const scrollTo = (section) => {
+
+    const element = document.getElementById(section);
+
+    if (element) {
+
+      const navbarHeight = 80;
+
+      const position =
+        element.getBoundingClientRect().top +
+        window.scrollY -
+        navbarHeight;
+
+
+      window.scrollTo({
+        top: position,
+        behavior: "smooth",
+      });
+
+    }
+
+  };
+
+
+
   return (
-    <header className="sticky top-0 z-50">
 
-      <div className="backdrop-blur-xl bg-[#0F0A0D]/80 border-b border-white/10">
+    <header
+      className="
+        fixed
+        top-0
+        left-0
+        w-full
+        z-50
+        px-4
+        pt-4
+      "
+    >
 
-        <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+
+      <nav
+        className="
+          max-w-7xl
+          mx-auto
+          rounded-2xl
+          border
+          border-white/10
+          bg-[#0F0A0D]/80
+          backdrop-blur-xl
+          shadow-lg
+          shadow-black/20
+        "
+      >
+
+
+        <div
+          className="
+            h-16
+            px-6
+            flex
+            items-center
+            justify-between
+          "
+        >
+
+
+
+
+
+          {/* BRAND */}
+
+          <button
+
+            onClick={() => router.push("/")}
+
+            className="
+              text-xl
+              font-black
+              tracking-tight
+              text-white
+              hover:scale-105
+              transition
+            "
+
+          >
+
+            MockMate
+
+            <span
+              className="
+                text-pink-400
+              "
+            >
+              AI
+            </span>
+
+
+          </button>
+
+
+
+
+
+
+
+
+
+          {/* NAV LINKS */}
+
 
           <div
-            onClick={() => router.push("/")}
-            className="font-bold text-lg cursor-pointer"
+            className="
+              hidden
+              md:flex
+              items-center
+              gap-8
+              text-sm
+              text-gray-300
+            "
           >
-            MockMate <span className="text-pink-400">AI</span>
-          </div>
 
 
-          <nav className="hidden md:flex gap-8 text-sm text-gray-300">
 
-            <button className="hover:text-pink-400 transition">
+            <button
+
+              onClick={() => scrollTo("features")}
+
+              className="
+                hover:text-pink-400
+                transition
+              "
+
+            >
+
               Features
+
             </button>
 
-            <button
-              onClick={() => router.push("/dashboard")}
-              className="hover:text-pink-400 transition"
-            >
-              Dashboard
-            </button>
-
-            <button
-              onClick={() => router.push("/interview")}
-              className="hover:text-pink-400 transition"
-            >
-              Interview
-            </button>
-
-          </nav>
 
 
-          <div className="flex gap-3">
-
-            <button
-              onClick={() => router.push("/login")}
-              className="px-4 py-2 rounded-lg border border-white/10 bg-white/5 hover:bg-white/10"
-            >
-              Login
-            </button>
 
 
             <button
-              onClick={() => router.push("/register")}
-              className="px-4 py-2 rounded-lg bg-pink-600 hover:bg-pink-500"
+
+              onClick={() => scrollTo("how-it-works")}
+
+              className="
+                hover:text-pink-400
+                transition
+              "
+
             >
-              Get Started
+
+              How It Works
+
             </button>
+
+
+
+
+
+            <button
+
+              onClick={() => scrollTo("why")}
+
+              className="
+                hover:text-pink-400
+                transition
+              "
+
+            >
+
+              Why MockMate
+
+            </button>
+
+
+
+
+
+            <button
+
+              onClick={() => scrollTo("preview")}
+
+              className="
+                hover:text-pink-400
+                transition
+              "
+
+            >
+
+              Experience
+
+            </button>
+
+
 
           </div>
+
+
+
+
+
+
+
+
+
+          {/* ACTION BUTTONS */}
+
+
+
+          <div
+            className="
+              flex
+              items-center
+              gap-3
+            "
+          >
+
+
+
+
+            <button
+
+              onClick={() => router.push("/login")}
+
+              className="
+                hidden
+                sm:block
+                px-5
+                py-2.5
+                rounded-xl
+                border
+                border-white/10
+                bg-white/5
+                text-sm
+                text-white
+                hover:bg-white/10
+                transition
+              "
+
+            >
+
+              Login
+
+            </button>
+
+
+
+
+
+
+
+            <button
+
+              onClick={() => router.push("/register")}
+
+              className="
+                px-5
+                py-2.5
+                rounded-xl
+                bg-gradient-to-r
+                from-pink-600
+                to-rose-500
+                text-sm
+                font-semibold
+                text-white
+                shadow-lg
+                shadow-pink-500/20
+                hover:scale-105
+                transition
+              "
+
+            >
+
+              Get Started
+
+            </button>
+
+
+
+          </div>
+
+
+
+
 
         </div>
 
-      </div>
+
+      </nav>
+
 
     </header>
+
   );
+
 }
