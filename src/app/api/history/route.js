@@ -1,29 +1,87 @@
 import db from "@/lib/db";
+import { NextResponse } from "next/server";
+import { getUserFromRequest } from "@/lib/auth";
+
 
 export async function POST(req) {
 
   try {
 
-    const body = await req.json();
 
-    const { user_id } = body;
+    const user = getUserFromRequest(req);
+
+
+    if (!user) {
+
+      return NextResponse.json(
+        {
+          success:false,
+          message:"Unauthorized",
+        },
+        {
+          status:401,
+        }
+      );
+
+    }
+
+
+
+    const userId = user.id;
+
+
 
     const [rows] = await db.query(
-      "SELECT * FROM interviews WHERE user_id=? ORDER BY created_at DESC",
-      [user_id]
+      `
+      SELECT
+        id,
+        role,
+        score,
+        feedback,
+        created_at
+      FROM interviews
+      WHERE user_id = ?
+      ORDER BY created_at DESC
+      `,
+      [
+        userId
+      ]
     );
 
-    return Response.json({
-      success: true,
-      interviews: rows
-    });
 
-  } catch (error) {
 
-    return Response.json({
-      success: false,
-      error: error.message
-    });
+    return NextResponse.json(
+      {
+        success:true,
+        interviews:rows,
+      },
+      {
+        status:200,
+      }
+    );
+
+
+
+  } catch(error) {
+
+
+    console.error(
+      "History API Error:",
+      error
+    );
+
+
+
+    return NextResponse.json(
+      {
+        success:false,
+        message:"Failed to fetch history.",
+      },
+      {
+        status:500,
+      }
+    );
+
 
   }
 

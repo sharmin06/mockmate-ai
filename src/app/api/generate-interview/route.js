@@ -2,9 +2,11 @@ import { GoogleGenAI } from "@google/genai";
 import { NextResponse } from "next/server";
 import { getUserFromRequest } from "@/lib/auth";
 
+
 const ai = new GoogleGenAI({
   apiKey: process.env.GEMINI_API_KEY,
 });
+
 
 const ALLOWED_ROLES = [
   "Software Engineer",
@@ -26,51 +28,103 @@ const ALLOWED_ROLES = [
   "UI/UX Designer",
 ];
 
-const ALLOWED_DIFFICULTY = ["Easy", "Medium", "Hard"];
+
+const ALLOWED_DIFFICULTY = [
+  "Easy",
+  "Medium",
+  "Hard",
+];
+
+
 
 export async function POST(req) {
+
+  // Authentication check
+
   const user = getUserFromRequest(req);
 
+
   if (!user) {
+
     return NextResponse.json(
       {
-        success: false,
-        error: "Unauthorized",
+        success:false,
+        message:"Unauthorized",
       },
       {
-        status: 401,
+        status:401,
       }
     );
+
   }
 
+
+
   try {
-    const { role, difficulty } = await req.json();
+
+
+    const body = await req.json();
+
+
+    const role = body.role?.trim();
+    const difficulty = body.difficulty?.trim();
+
+
+
+    if (!role || !difficulty) {
+
+      return NextResponse.json(
+        {
+          success:false,
+          message:"Role and difficulty are required.",
+        },
+        {
+          status:400,
+        }
+      );
+
+    }
+
+
+
 
     if (!ALLOWED_ROLES.includes(role)) {
+
       return NextResponse.json(
         {
-          success: false,
-          error: "Invalid role.",
+          success:false,
+          message:"Invalid role selected.",
         },
         {
-          status: 400,
+          status:400,
         }
       );
+
     }
+
+
+
 
     if (!ALLOWED_DIFFICULTY.includes(difficulty)) {
+
       return NextResponse.json(
         {
-          success: false,
-          error: "Invalid difficulty.",
+          success:false,
+          message:"Invalid difficulty selected.",
         },
         {
-          status: 400,
+          status:400,
         }
       );
+
     }
 
+
+
+
+
     const prompt = `
+
 You are a senior technical interviewer at a top software company.
 
 Generate a complete mock interview consisting of EXACTLY 10 questions.
@@ -80,6 +134,7 @@ ${role}
 
 Difficulty:
 ${difficulty}
+
 
 INTERVIEW STRUCTURE
 
@@ -107,6 +162,7 @@ Question 9
 Question 10
 - Advanced discussion or system thinking
 
+
 IMPORTANT RULES
 
 - Cover different topics.
@@ -114,96 +170,161 @@ IMPORTANT RULES
 - Do NOT ask follow-up questions.
 - Each question should be independent.
 - Mix conceptual, practical and scenario-based questions.
-- Make the interview feel like a real company interview.
+- Make the interview realistic.
 - Do NOT include answers.
 - Do NOT number the questions.
 - Return ONLY valid JSON.
 
-Return this format exactly:
+
+Return this format:
 
 {
-  "questions": [
-    {
-      "id": 1,
-      "question": "..."
-    },
-    {
-      "id": 2,
-      "question": "..."
-    },
-    {
-      "id": 3,
-      "question": "..."
-    },
-    {
-      "id": 4,
-      "question": "..."
-    },
-    {
-      "id": 5,
-      "question": "..."
-    },
-    {
-      "id": 6,
-      "question": "..."
-    },
-    {
-      "id": 7,
-      "question": "..."
-    },
-    {
-      "id": 8,
-      "question": "..."
-    },
-    {
-      "id": 9,
-      "question": "..."
-    },
-    {
-      "id": 10,
-      "question": "..."
-    }
-  ]
+ "questions":[
+   {
+    "id":1,
+    "question":"..."
+   }
+ ]
 }
+
 `;
 
+
+
+
+
     const response = await ai.models.generateContent({
-      model: "gemini-2.5-flash",
-      contents: prompt,
+
+      model:"gemini-2.5-flash",
+
+      contents:prompt,
+
     });
 
-    let text = response.text.trim();
 
-    // Remove markdown code fences if present
-    text = text.replace(/```json/g, "");
-    text = text.replace(/```/g, "").trim();
 
-    const parsed = JSON.parse(text);
 
-    if (
-      !parsed.questions ||
-      !Array.isArray(parsed.questions) ||
-      parsed.questions.length !== 10
-    ) {
-      throw new Error("Invalid interview generated.");
+
+    let text = response.text?.trim();
+
+
+
+    if (!text) {
+
+      throw new Error(
+        "Empty AI response"
+      );
+
     }
 
+
+
+
+    // Remove markdown wrappers
+
+    text = text
+      .replace(/```json/g,"")
+      .replace(/```/g,"")
+      .trim();
+
+
+
+
+
+    let parsed;
+
+
+    try {
+
+      parsed = JSON.parse(text);
+
+    } catch {
+
+      throw new Error(
+        "AI returned invalid JSON"
+      );
+
+    }
+
+
+
+
+
+    if (
+
+      !parsed.questions ||
+
+      !Array.isArray(parsed.questions) ||
+
+      parsed.questions.length !== 10
+
+    ) {
+
+      throw new Error(
+        "Invalid interview structure"
+      );
+
+    }
+
+
+
+
+    const validQuestions =
+      parsed.questions.every(
+        (item)=>
+          typeof item.id === "number" &&
+          typeof item.question === "string" &&
+          item.question.trim().length > 0
+      );
+
+
+
+    if (!validQuestions) {
+
+      throw new Error(
+        "Invalid question data"
+      );
+
+    }
+
+
+
+
+
     return NextResponse.json({
-      success: true,
-      questions: parsed.questions,
+
+      success:true,
+
+      questions:parsed.questions,
+
     });
 
-  } catch (error) {
-    console.error(error);
+
+
+
+  } catch(error) {
+
+
+    console.error(
+      "Generate Interview Error:",
+      error
+    );
+
+
 
     return NextResponse.json(
+
       {
-        success: false,
-        error: "Failed to generate interview.",
+        success:false,
+        message:"Failed to generate interview.",
       },
+
       {
-        status: 500,
+        status:500,
       }
+
     );
+
   }
+
 }

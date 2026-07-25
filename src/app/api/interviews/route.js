@@ -2,49 +2,86 @@ import { NextResponse } from "next/server";
 import db from "@/lib/db";
 import { getUserFromRequest } from "@/lib/auth";
 
-// Get all interviews for one user
+
 export async function GET(req) {
+
   try {
+
+
     const user = getUserFromRequest(req);
 
-if (!user) {
-  return NextResponse.json(
-    {
-      success: false,
-      error: "Unauthorized",
-    },
-    {
-      status: 401,
-    }
-  );
-}
 
-const userId = user.id;
+    if (!user) {
+
+      return NextResponse.json(
+        {
+          success:false,
+          message:"Unauthorized",
+        },
+        {
+          status:401,
+        }
+      );
+
+    }
+
+
+
+    const userId = user.id;
+
+
 
     const [rows] = await db.query(
       `
-      SELECT *
+      SELECT
+        id,
+        role,
+        score,
+        feedback,
+        created_at
       FROM interviews
       WHERE user_id = ?
       ORDER BY created_at DESC
       `,
-      [userId]
+      [
+        userId
+      ]
     );
 
-    return NextResponse.json({
-      success: true,
-      interviews: rows,
-    });
 
-  } catch (error) {
-    console.error(error);
 
     return NextResponse.json(
       {
-        success: false,
-        error: error.message,
+        success:true,
+        interviews:rows,
       },
-      { status: 500 }
+      {
+        status:200,
+      }
     );
+
+
+
+  } catch(error) {
+
+
+    console.error(
+      "Fetch Interviews Error:",
+      error
+    );
+
+
+
+    return NextResponse.json(
+      {
+        success:false,
+        message:"Failed to fetch interviews.",
+      },
+      {
+        status:500,
+      }
+    );
+
   }
+
 }

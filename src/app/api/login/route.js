@@ -1,77 +1,105 @@
 import db from "@/lib/db";
-import { cookies } from "next/headers";
 import bcrypt from "bcryptjs";
+import { cookies } from "next/headers";
 import { createToken } from "@/lib/auth";
 
 export async function POST(req) {
   try {
-     console.log("LOGIN API HIT");
-    const { email, password } = await req.json();
+    const body = await req.json();
+
+    const email = body.email?.trim().toLowerCase();
+    const password = body.password;
+
+    if (!email || !password) {
+      return Response.json(
+        {
+          success: false,
+          message: "Email and password are required.",
+        },
+        {
+          status: 400,
+        }
+      );
+    }
 
     const [rows] = await db.query(
       "SELECT * FROM users WHERE email = ?",
-      [email.trim()]
+      [email]
     );
 
     if (rows.length === 0) {
       return Response.json(
-        { success: false, message: "Invalid credentials" },
-        { status: 401 }
+        {
+          success: false,
+          message: "Invalid credentials.",
+        },
+        {
+          status: 401,
+        }
       );
     }
 
     const user = rows[0];
 
     const passwordMatch = await bcrypt.compare(
-  password,
-  user.password
-);
+      password,
+      user.password
+    );
 
-if (!passwordMatch) {
-  return Response.json(
-    {
-      success: false,
-      message: "Invalid credentials",
-    },
-    {
-      status: 401,
+    if (!passwordMatch) {
+      return Response.json(
+        {
+          success: false,
+          message: "Invalid credentials.",
+        },
+        {
+          status: 401,
+        }
+      );
     }
-  );
-}
 
     const token = createToken(user);
 
-const cookieStore = await cookies();
+    const cookieStore = await cookies();
 
-cookieStore.set(
+    cookieStore.set(
   "mockmate_token",
   token,
   {
-    httpOnly: true,
-    sameSite: "lax",
-    path: "/",
-    maxAge: 86400,
+    httpOnly:true,
+    secure:process.env.NODE_ENV === "production",
+    sameSite:"lax",
+    path:"/",
+    maxAge:60 * 60 * 24 * 7,
   }
 );
 
-
-return Response.json({
-  success: true,
-  token,
-  user: {
-    id: user.id,
-    name: user.name,
-    email: user.email,
-  },
-});
-
-console.log("COOKIE SET");
-return response;
+    return Response.json(
+      {
+        success: true,
+        user: {
+          id: user.id,
+          name: user.name,
+          email: user.email,
+        },
+      },
+      {
+        status: 200,
+      }
+    );
 
   } catch (error) {
+
+    console.error("Login Error:", error);
+
     return Response.json(
-      { success: false, error: error.message },
-      { status: 500 }
+      {
+        success: false,
+        message: "Internal server error.",
+      },
+      {
+        status: 500,
+      }
     );
   }
 }

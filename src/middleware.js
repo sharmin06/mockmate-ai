@@ -1,20 +1,37 @@
 import { NextResponse } from "next/server";
+import { jwtVerify } from "jose";
 
-export function middleware(request) {
 
-  const token = request.cookies.get("mockmate_token");
+const SECRET = new TextEncoder().encode(
+  process.env.JWT_SECRET
+);
 
-  const protectedRoutes = [
-    "/dashboard",
-    "/interview",
-  ];
 
-  const isProtected = protectedRoutes.some((route) =>
-    request.nextUrl.pathname.startsWith(route)
+
+async function verifyJWT(token) {
+
+  return await jwtVerify(
+    token,
+    SECRET
   );
 
+}
 
-  if (isProtected && !token) {
+
+
+export async function middleware(request) {
+
+
+  const token =
+    request.cookies.get("mockmate_token")?.value;
+
+
+
+  /*
+    No authentication cookie
+  */
+
+  if (!token) {
 
     return NextResponse.redirect(
       new URL("/login", request.url)
@@ -23,13 +40,60 @@ export function middleware(request) {
   }
 
 
-  return NextResponse.next();
+
+  try {
+
+
+    await verifyJWT(token);
+
+
+    return NextResponse.next();
+
+
+
+  } catch(error) {
+
+
+    console.error(
+      "Middleware JWT error:",
+      error.message
+    );
+
+
+
+    const response =
+      NextResponse.redirect(
+        new URL("/login", request.url)
+      );
+
+
+
+    response.cookies.set(
+      "mockmate_token",
+      "",
+      {
+        httpOnly:true,
+        expires:new Date(0),
+        path:"/",
+      }
+    );
+
+
+    return response;
+
+
+  }
+
+
 }
 
 
+
 export const config = {
-  matcher: [
+
+  matcher:[
     "/dashboard/:path*",
     "/interview/:path*",
   ],
+
 };
