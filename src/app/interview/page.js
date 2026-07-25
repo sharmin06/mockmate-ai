@@ -67,13 +67,11 @@ const generateInterview = async () => {
 
     setLoadingInterview(true);
 
-    const token = localStorage.getItem("mockmate_token");
 
     const res = await fetch("/api/generate-interview", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "Authorization": `Bearer ${token}`,
       },
       body: JSON.stringify({
         role,
@@ -83,7 +81,6 @@ const generateInterview = async () => {
 
 
     const data = await res.json();
-    console.log("Generate interview response:", data);
 
 
     if(data.success){
@@ -97,8 +94,7 @@ const generateInterview = async () => {
 
   } catch(err){
 
-    console.log(err);
-
+    console.error(err);
   } finally {
 
     setLoadingInterview(false);
@@ -138,8 +134,6 @@ const handleNext = async () => {
 
     try {
 
-      const user = JSON.parse(localStorage.getItem("mockmate_user"));
-
       setEvaluating(true);
 
       const res = await fetch("/api/evaluate", {
@@ -152,7 +146,6 @@ const handleNext = async () => {
 
         body: JSON.stringify({
 
-          userId: user.id,
 
           role,
 
@@ -184,7 +177,7 @@ const handleNext = async () => {
 
   setEvaluating(false);
 
-  console.log(err);
+  console.error(err);
 
 }
   }

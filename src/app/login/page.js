@@ -73,26 +73,6 @@ export default function LoginPage() {
 
       }
 
-
-
-      /*
-        Cookie is handled by backend:
-        mockmate_token (HttpOnly)
-
-        Only store safe user information.
-      */
-
-      if (data.user) {
-
-        localStorage.setItem(
-          "mockmate_user",
-          JSON.stringify(data.user)
-        );
-
-      }
-
-
-
       router.replace("/dashboard");
 
       router.refresh();

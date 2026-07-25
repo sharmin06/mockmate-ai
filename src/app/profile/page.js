@@ -16,19 +16,46 @@ const [loading,setLoading]=useState(true);
 
 useEffect(()=>{
 
-const storedUser = localStorage.getItem("mockmate_user");
+  async function loadProfile(){
 
-if(!storedUser){
-router.push("/login");
-return;
-}
+    try{
 
-setUser(JSON.parse(storedUser));
+      const res = await fetch("/api/profile");
 
-fetchInterviews();
+      const data = await res.json();
+
+
+      if(!data.success){
+
+        router.push("/login");
+        return;
+
+      }
+
+
+      setUser(data.user);
+
+      fetchInterviews();
+
+
+    }
+    catch(error){
+
+      console.error("Profile error:",error);
+
+      router.push("/login");
+
+    }
+
+  }
+
+
+  loadProfile();
 
 
 },[]);
+
+
 
 
 
@@ -36,16 +63,8 @@ const fetchInterviews = async()=>{
 
 try{
 
-const token = localStorage.getItem("mockmate_token");
 
-
-const res = await fetch("/api/interviews",{
-
-headers:{
-Authorization:`Bearer ${token}`
-}
-
-});
+const res = await fetch("/api/interviews");
 
 
 const data = await res.json();
@@ -59,33 +78,48 @@ let feedback={};
 
 
 try{
+
 feedback=JSON.parse(item.feedback);
+
 }
 catch{
+
 feedback={};
+
 }
 
 
 
 return{
+
 ...item,
-overallScore:feedback.overallScore || item.score || 0,
-technicalScore:feedback.technicalScore || 0,
-communicationScore:feedback.communicationScore || 0,
-confidenceScore:feedback.confidenceScore || 0
+
+overallScore:
+feedback.overallScore ?? item.score ?? 0,
+
+technicalScore:
+feedback.technicalScore ?? 0,
+
+communicationScore:
+feedback.communicationScore ?? 0,
+
+confidenceScore:
+feedback.confidenceScore ?? 0
+
 };
 
 
 });
 
 
+
 setInterviews(parsed);
 
 
 }
-catch(err){
+catch(error){
 
-console.log(err);
+console.error("Interview fetch error:",error);
 
 }
 finally{
@@ -95,6 +129,7 @@ setLoading(false);
 }
 
 };
+
 
 
 
@@ -116,7 +151,10 @@ Loading Profile...
 
 
 
+
+
 const total = interviews.length;
+
 
 
 const average =
@@ -133,12 +171,14 @@ interviews.reduce(
 
 
 
+
 const best =
 total
 ?
 Math.max(...interviews.map(i=>i.overallScore))
 :
 0;
+
 
 
 
@@ -154,6 +194,7 @@ roles[role]=(roles[role]||0)+1;
 });
 
 
+
 const mainRole =
 Object.keys(roles).length
 ?
@@ -162,6 +203,7 @@ Object.keys(roles).sort(
 )[0]
 :
 "No practice yet";
+
 
 
 
@@ -179,8 +221,6 @@ return(
 <div className="relative max-w-6xl mx-auto px-6 py-10">
 
 
-
-{/* HEADER */}
 
 <div className="flex justify-between items-center mb-8">
 
@@ -200,10 +240,15 @@ Your interview growth journey
 
 
 <button
+
 onClick={()=>router.push("/dashboard")}
+
 className="px-5 py-2 rounded-xl bg-pink-500/10 border border-pink-500/40 text-pink-300 hover:bg-pink-500/20 transition font-medium"
+
 >
+
 Dashboard
+
 </button>
 
 
@@ -212,8 +257,6 @@ Dashboard
 
 
 
-
-{/* PROFILE HERO */}
 
 
 <div className="p-8 rounded-3xl bg-[#181118] border border-white/10">
@@ -260,10 +303,6 @@ AI Interview Candidate
 
 
 
-
-{/* STATS */}
-
-
 <div className="grid md:grid-cols-3 gap-6 mt-8">
 
 
@@ -282,19 +321,12 @@ AI Interview Candidate
 
 
 
-
-
-
-{/* READINESS */}
-
-
 <div className="mt-8 p-6 rounded-3xl bg-[#181118] border border-white/10">
 
 
 <h2 className="text-xl font-semibold mb-5">
 Interview Readiness
 </h2>
-
 
 
 <Progress
@@ -309,16 +341,11 @@ value={best}
 />
 
 
-
 </div>
 
 
 
 
-
-
-
-{/* BADGES */}
 
 
 <div className="mt-8 p-6 rounded-3xl bg-[#181118] border border-white/10">
@@ -360,19 +387,16 @@ Complete interviews to unlock badges.
 }
 
 
-</div>
-
 
 </div>
 
 
+</div>
 
 
 
 
 
-
-{/* ROLE */}
 
 
 <div className="mt-8 p-6 rounded-3xl bg-[#181118] border border-white/10">
@@ -384,7 +408,9 @@ Primary Focus
 
 
 <p className="text-pink-400 text-2xl font-bold mt-3">
+
 {mainRole}
+
 </p>
 
 
@@ -393,10 +419,6 @@ Primary Focus
 
 
 
-
-
-
-{/* RECENT */}
 
 
 <div className="mt-8">
@@ -416,8 +438,11 @@ interviews.slice(0,3).map((item,index)=>(
 
 
 <div
+
 key={index}
+
 className="p-5 rounded-2xl bg-[#181118] border border-white/10 flex justify-between"
+
 >
 
 
@@ -437,7 +462,9 @@ Completed Practice Session
 
 
 <p className="text-pink-400 font-bold">
+
 {item.overallScore}%
+
 </p>
 
 
@@ -452,8 +479,6 @@ Completed Practice Session
 
 
 </div>
-
-
 
 
 
@@ -516,8 +541,11 @@ return(
 <div className="h-2 bg-black/40 rounded-full mt-2">
 
 <div
+
 className="h-full bg-gradient-to-r from-pink-500 to-rose-400 rounded-full"
-style={{width:`${value}%`}}
+
+style={{width:`${Math.min(value,100)}%`}}
+
 />
 
 </div>

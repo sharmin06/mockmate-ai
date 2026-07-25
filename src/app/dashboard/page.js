@@ -12,28 +12,35 @@ export default function Dashboard() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const storedUser = localStorage.getItem("mockmate_user");
+  fetchUser();
+  fetchInterviews();
+}, []);
 
-    if (!storedUser) {
+const fetchUser = async () => {
+  try {
+
+    const res = await fetch("/api/profile");
+
+    const data = await res.json();
+
+    if (!data.success) {
       router.push("/login");
       return;
     }
 
-    const parsedUser = JSON.parse(storedUser);
-    setUser(parsedUser);
+    setUser(data.user);
 
-    fetchInterviews(parsedUser.id);
-  }, []);
+  } catch (error) {
 
-  const fetchInterviews = async (userId) => {
+    console.error(error);
+    router.push("/login");
+
+  }
+};
+
+  const fetchInterviews = async () => {
   try {
-    const token = localStorage.getItem("mockmate_token");
-
-const res = await fetch(`/api/interviews`, {
-  headers: {
-    Authorization: `Bearer ${token}`,
-  },
-});
+    const res = await fetch("/api/interviews");
     const data = await res.json();
 
     const parsedInterviews = (data.interviews || []).map((item) => {
@@ -73,8 +80,15 @@ const res = await fetch(`/api/interviews`, {
     method: "POST",
   });
 
-  localStorage.removeItem("mockmate_user");
-  localStorage.removeItem("mockmate_token");
+  const handleLogout = async () => {
+
+  await fetch("/api/logout", {
+    method:"POST",
+  });
+
+  router.push("/login");
+
+};
 
   router.push("/login");
 };
