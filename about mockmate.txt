@@ -1,0 +1,479 @@
+api key - AQ.Ab8RN6JGO5rO8Lrjh-QhbVZr0m9h-V0HmHsmiJn6s1gye-YkbQ
+
+summary 
+Absolutely. Here's a comprehensive project summary you can paste into a new ChatGPT conversation so it has the full context of your MockMate AI project.
+
+---
+
+# MockMate AI – Project Context Summary
+
+## Project Overview
+
+I am building an AI-powered mock interview platform called **MockMate AI** using:
+
+* Next.js 16 (App Router)
+* React
+* Tailwind CSS
+* MySQL (XAMPP/phpMyAdmin)
+* Gemini API (Google AI)
+* JavaScript (not TypeScript)
+
+The goal is to build a realistic AI interview platform that allows users to practice technical interviews, receive AI-generated feedback, and track their performance.
+
+---
+
+# Project Structure
+
+```text
+src/
+ ├── app/
+ │    ├── login/
+ │    ├── register/
+ │    ├── dashboard/
+ │    ├── interview/
+ │    └── api/
+ │         ├── login/
+ │         ├── register/
+ │         ├── evaluate/
+ │         └── interviews/
+ │
+ ├── lib/
+ │      db.js
+ │
+ └── .env.local
+```
+
+---
+
+# Database
+
+## users table
+
+```sql
+id
+name
+email
+password
+created_at
+```
+
+---
+
+## interviews table
+
+```sql
+id
+user_id
+role
+score
+feedback
+created_at
+```
+
+feedback stores the complete Gemini JSON as a string.
+
+---
+
+# Authentication
+
+Registration:
+
+```
+POST /api/register
+```
+
+stores users in MySQL.
+
+Login:
+
+```
+POST /api/login
+```
+
+returns
+
+```javascript
+{
+    id,
+    name,
+    email
+}
+```
+
+Frontend stores it as
+
+```javascript
+localStorage.setItem(
+    "mockmate_user",
+    JSON.stringify(user)
+);
+```
+
+---
+
+# Gemini Integration
+
+Installed:
+
+```bash
+npm install @google/genai
+```
+
+.env.local
+
+```
+GEMINI_API_KEY=YOUR_KEY
+```
+
+---
+
+API:
+
+```
+src/app/api/evaluate/route.js
+```
+
+Uses
+
+```javascript
+import { GoogleGenAI } from "@google/genai";
+```
+
+Model:
+
+```
+gemini-2.5-flash
+```
+
+---
+
+Current Evaluation Flow
+
+Interview ends →
+
+answers array sent →
+
+Gemini evaluates →
+
+returns JSON
+
+Example:
+
+```json
+{
+  "overallScore":85,
+  "technicalScore":82,
+  "communicationScore":90,
+  "confidenceScore":80,
+  "strengths":[...],
+  "weaknesses":[...],
+  "suggestions":[...],
+  "verdict":"..."
+}
+```
+
+This JSON is stored inside
+
+```
+feedback
+```
+
+column.
+
+---
+
+# Current Interview Flow
+
+Current interview page:
+
+```
+/interview
+```
+
+Uses
+
+```javascript
+QUESTION_BANK
+```
+
+with 11 roles.
+
+Examples:
+
+* Frontend Developer
+* Backend Developer
+* Full Stack Developer
+* React Developer
+* Node Developer
+* Java Developer
+* Python Developer
+* AI/ML Engineer
+* Data Analyst
+* DevOps
+* JavaScript Developer
+
+Each role currently has 10 fixed questions.
+
+Current flow:
+
+Setup Screen
+
+↓
+
+Select Role
+
+↓
+
+Select Difficulty
+
+↓
+
+Start Interview
+
+↓
+
+Question 1
+
+↓
+
+Question 2
+
+↓
+
+...
+
+↓
+
+Question 10
+
+↓
+
+Send answers to Gemini
+
+↓
+
+Receive evaluation
+
+↓
+
+Save to MySQL
+
+↓
+
+Dashboard updates
+
+---
+
+# Dashboard
+
+Dashboard fetches interviews using
+
+```
+GET /api/interviews?userId=
+```
+
+API:
+
+```
+src/app/api/interviews/route.js
+```
+
+Returns interviews ordered by
+
+```
+created_at DESC
+```
+
+Dashboard displays
+
+* Total Interviews
+
+* Average Score
+
+* Best Score
+
+* Latest Score
+
+* Skill Breakdown
+
+* Interview History
+
+The dashboard parses
+
+```javascript
+feedback
+```
+
+JSON into
+
+```javascript
+overallScore
+technicalScore
+communicationScore
+confidenceScore
+strengths
+weaknesses
+suggestions
+verdict
+```
+
+because MySQL only stores
+
+```
+feedback
+```
+
+as JSON string.
+
+---
+
+# Completed Features
+
+✅ Registration
+
+✅ Login
+
+✅ Authentication
+
+✅ LocalStorage session
+
+✅ Dashboard
+
+✅ MySQL integration
+
+✅ Gemini integration
+
+✅ Interview evaluation
+
+✅ AI feedback
+
+✅ Save interview to database
+
+✅ Interview history
+
+---
+
+# NOT IMPLEMENTED YET
+
+Current interview questions are hardcoded.
+
+Currently:
+
+```javascript
+QUESTION_BANK
+```
+
+is used.
+
+We now want to completely replace that.
+
+---
+
+# NEXT GOAL (Most Important)
+
+We are starting full AI Interview Generation.
+
+Instead of:
+
+```
+QUESTION_BANK
+```
+
+Gemini will become the interviewer.
+
+Desired flow:
+
+User selects
+
+Role
+
+Difficulty
+
+↓
+
+Gemini generates Question 1
+
+↓
+
+User answers
+
+↓
+
+Gemini generates Question 2
+
+↓
+
+User answers
+
+↓
+
+...
+
+↓
+
+Question 10
+
+↓
+
+Gemini evaluates interview
+
+↓
+
+Save results
+
+↓
+
+Dashboard updates
+
+The UI should remain almost exactly the same.
+
+Only the source of questions changes.
+
+---
+
+# Things NOT to Change
+
+Do NOT redesign the dashboard.
+
+Do NOT redesign authentication.
+
+Do NOT redesign database.
+
+Do NOT redesign interview layout.
+
+Only replace hardcoded questions with AI-generated questions.
+
+---
+
+# Future Enhancements (Later)
+
+These are intentionally postponed:
+
+* Voice interview
+* Webcam monitoring
+* AI avatar interviewer
+* Resume upload
+* Company-specific interview modes
+* PDF report generation
+* Leaderboard
+* Authentication improvements (JWT/NextAuth)
+
+---
+
+# Coding Preferences
+
+* JavaScript only (no TypeScript)
+* Prefer one-file solutions when possible
+* Explain every step clearly before making changes
+* Provide complete ready-to-paste code whenever practical
+* Avoid unnecessary component splitting
+* Keep the UI modern but simple
+* Preserve the current project structure unless absolutely necessary
+
+---
+
+This summary contains the full context needed to continue the project in a new chat without losing progress.
+
+## My recommendation for the next session
+
+We'll start by replacing the static `QUESTION_BANK` with a new `/api/generate-question` endpoint that asks Gemini for one interview question at a time while keeping your existing interview UI unchanged. That will transform MockMate from a fixed questionnaire into a true AI interviewer.

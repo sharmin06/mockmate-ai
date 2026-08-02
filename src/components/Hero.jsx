@@ -14,18 +14,16 @@ import {
 
 export default function Hero() {
 
-
   const router = useRouter();
 
 
   const data = [
-    {name:"Mon",score:55},
-    {name:"Tue",score:65},
-    {name:"Wed",score:72},
-    {name:"Thu",score:82},
-    {name:"Fri",score:91},
+    { name: "Mon", score: 55 },
+    { name: "Tue", score: 65 },
+    { name: "Wed", score: 72 },
+    { name: "Thu", score: 82 },
+    { name: "Fri", score: 91 },
   ];
-
 
 
   return (
@@ -42,6 +40,7 @@ export default function Hero() {
     >
 
 
+      {/* Background Effects */}
 
       <div
         className="
@@ -55,7 +54,7 @@ export default function Hero() {
       <div
         className="
           absolute
-          right-1/4
+          right-20
           top-20
           h-[500px]
           w-[500px]
@@ -67,9 +66,6 @@ export default function Hero() {
 
 
 
-
-
-
       <section
         className="
           relative
@@ -77,6 +73,7 @@ export default function Hero() {
           max-w-7xl
           mx-auto
           px-6
+          py-20
           grid
           lg:grid-cols-2
           gap-14
@@ -87,19 +84,27 @@ export default function Hero() {
 
 
 
+        {/* LEFT CONTENT */}
 
 
+        <article className="space-y-7">
 
 
-        {/* LEFT SIDE */}
+          {/* Logo */}
 
+          <div>
 
+            <img
+              src="/logo.png"
+              alt="MockMate Logo"
+              className="
+                w-20
+                h-20
+                object-contain
+              "
+            />
 
-        <article
-          className="
-            space-y-7
-          "
-        >
+          </div>
 
 
 
@@ -113,7 +118,7 @@ export default function Hero() {
             "
           >
 
-            Master Interviews
+            Prepare Smarter.
 
             <span
               className="
@@ -126,15 +131,12 @@ export default function Hero() {
               "
             >
 
-              With AI Confidence
+              Perform Better With AI
 
             </span>
 
 
           </h1>
-
-
-
 
 
 
@@ -147,17 +149,12 @@ export default function Hero() {
             "
           >
 
-            Practice realistic interviews, receive intelligent AI feedback,
-            and improve your technical skills and communication before your
-            real interview.
-
+            Simulate real-world interviews with AI,
+            receive detailed performance insights,
+            and build the confidence needed to land
+            your dream role.
 
           </p>
-
-
-
-
-
 
 
 
@@ -171,9 +168,7 @@ export default function Hero() {
 
 
             <button
-
-              onClick={()=>router.push("/register")}
-
+              onClick={() => router.push("/register")}
               className="
                 px-8
                 py-4
@@ -195,37 +190,31 @@ export default function Hero() {
             </button>
 
 
-<button
 
-  onClick={() => {
-    document
-      .getElementById("how-it-works")
-      ?.scrollIntoView({
-        behavior: "smooth",
-        block: "start",
-      });
-  }}
+            <button
+              onClick={() =>
+                document
+                .getElementById("how-it-works")
+                ?.scrollIntoView({
+                  behavior:"smooth"
+                })
+              }
+              className="
+                px-8
+                py-4
+                rounded-xl
+                bg-white/[0.05]
+                border
+                border-white/10
+                text-white
+                hover:bg-white/10
+                transition
+              "
+            >
 
-  className="
-    px-8
-    py-4
-    rounded-xl
-    bg-white/[0.05]
-    border
-    border-white/10
-    text-white
-    hover:bg-white/10
-    transition
-  "
->
+              Explore How It Works
 
-  Explore How It Works
-
-</button>
-
-
-
-        
+            </button>
 
 
           </div>
@@ -240,21 +229,11 @@ export default function Hero() {
 
 
 
+        {/* DASHBOARD */}
 
 
 
-
-
-        {/* RIGHT SIDE DASHBOARD */}
-
-
-
-        <article
-          className="
-            relative
-          "
-        >
-
+        <article className="relative">
 
 
           <div
@@ -269,17 +248,13 @@ export default function Hero() {
 
 
 
-
-
-
-
           <div
             className="
               relative
               rounded-[2.5rem]
               border
               border-white/10
-              bg-[#181118]/80
+              bg-[#181118]/90
               backdrop-blur-2xl
               p-6
               shadow-2xl
@@ -287,11 +262,6 @@ export default function Hero() {
           >
 
 
-
-
-
-
-            {/* Dashboard Header */}
 
 
             <div
@@ -307,8 +277,8 @@ export default function Hero() {
                 <p
                   className="
                     text-xs
-                    tracking-widest
                     uppercase
+                    tracking-widest
                     text-gray-500
                   "
                 >
@@ -318,17 +288,17 @@ export default function Hero() {
 
                 <h3
                   className="
-                    mt-1
                     text-white
                     font-semibold
+                    mt-1
                   "
                 >
-                  Your AI Interview Dashboard
+
+                  AI Interview Analytics
+
                 </h3>
 
-
               </div>
-
 
 
 
@@ -359,65 +329,19 @@ export default function Hero() {
 
 
 
-
-
-
-
-            {/* Dashboard Preview Description */}
+            {/* Chart */}
 
 
             <div
               className="
                 mt-6
                 rounded-2xl
-                bg-black/30
                 border
                 border-white/10
+                bg-black/30
                 p-5
               "
             >
-
-
-              <p
-                className="
-                  text-sm
-                  text-gray-400
-                  leading-relaxed
-                "
-              >
-
-                This is how your preparation journey will look
-                after starting with MockMate. Track your improvement,
-                analyze performance, and become interview ready.
-
-              </p>
-
-
-            </div>
-
-
-
-
-
-
-
-
-
-            {/* Analytics */}
-
-
-
-            <div
-              className="
-                mt-6
-                rounded-2xl
-                border
-                border-white/10
-                bg-white/[0.03]
-                p-4
-              "
-            >
-
 
 
               <div
@@ -425,12 +349,11 @@ export default function Hero() {
                   flex
                   justify-between
                   items-center
-                  mb-4
+                  mb-5
                 "
               >
 
                 <div>
-
 
                   <p
                     className="
@@ -440,53 +363,45 @@ export default function Hero() {
                       text-gray-500
                     "
                   >
+
                     Interview Performance
+
                   </p>
 
 
-
-                  <div
+                  <h4
                     className="
-                      flex
-                      items-center
-                      gap-3
+                      text-3xl
+                      font-black
+                      text-white
                       mt-2
                     "
                   >
 
-                    <h4
-                      className="
-                        text-3xl
-                        font-black
-                        text-white
-                      "
-                    >
-                      91%
-                    </h4>
+                    91%
 
-
-                    <span
-                      className="
-                        text-xs
-                        px-3
-                        py-1
-                        rounded-full
-                        bg-pink-500/10
-                        border
-                        border-pink-500/20
-                        text-pink-400
-                      "
-                    >
-
-                      Improving
-
-                    </span>
-
-
-                  </div>
-
+                  </h4>
 
                 </div>
+
+
+
+                <span
+                  className="
+                    px-3
+                    py-1
+                    rounded-full
+                    text-xs
+                    bg-pink-500/10
+                    border
+                    border-pink-500/20
+                    text-pink-400
+                  "
+                >
+
+                  Improving
+
+                </span>
 
 
               </div>
@@ -495,14 +410,8 @@ export default function Hero() {
 
 
 
+              <div className="h-52 w-full">
 
-
-
-              <div
-                className="
-                  h-44
-                "
-              >
 
                 <ResponsiveContainer
                   width="100%"
@@ -520,10 +429,19 @@ export default function Hero() {
 
                     <YAxis
                       hide
+                      domain={[0,100]}
                     />
 
 
-                    <Tooltip/>
+                    <Tooltip
+                      contentStyle={{
+                        background:"#181118",
+                        border:"1px solid rgba(255,255,255,.1)",
+                        borderRadius:"12px",
+                        color:"white"
+                      }}
+                    />
+
 
 
                     <Line
@@ -532,10 +450,11 @@ export default function Hero() {
                       stroke="#ec4899"
                       strokeWidth={4}
                       dot={{
-                        r:4,
+                        r:5,
                         fill:"#ec4899"
                       }}
                     />
+
 
 
                   </LineChart>
@@ -548,11 +467,7 @@ export default function Hero() {
 
 
 
-
             </div>
-
-
-
 
 
 
@@ -571,15 +486,14 @@ export default function Hero() {
               "
             >
 
-
               {
                 [
                   ["Confidence","92%"],
                   ["Clarity","87%"],
                   ["Accuracy","95%"]
                 ]
-                .map((item,index)=>(
-
+                .map(
+                  ([title,value],index)=>(
 
                   <div
                     key={index}
@@ -598,25 +512,29 @@ export default function Hero() {
                         text-gray-500
                       "
                     >
-                      {item[0]}
+
+                      {title}
+
                     </p>
 
 
                     <p
                       className="
-                        mt-1
                         text-white
                         font-bold
+                        mt-1
                       "
                     >
-                      {item[1]}
+
+                      {value}
+
                     </p>
 
 
                   </div>
 
-
                 ))
+
               }
 
 
@@ -625,10 +543,7 @@ export default function Hero() {
 
 
 
-
-
           </div>
-
 
 
 
@@ -636,12 +551,11 @@ export default function Hero() {
 
 
 
-
       </section>
+
 
 
     </header>
 
   );
-
 }

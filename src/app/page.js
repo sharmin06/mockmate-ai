@@ -83,24 +83,6 @@ export default function Home() {
 
 
 
-
-
-      {/* Platform Stats */}
-
-      <section
-        className="
-          relative
-          max-w-7xl
-          mx-auto
-          px-6
-        "
-      >
-
-        <Stats />
-
-      </section>
-
-
 <section
 className="
 relative
@@ -165,7 +147,20 @@ px-6
 </section>
 
 
+{/* Platform Stats */}
 
+      <section
+        className="
+          relative
+          max-w-7xl
+          mx-auto
+          px-6
+        "
+      >
+
+        <Stats />
+
+      </section>
 
 
 

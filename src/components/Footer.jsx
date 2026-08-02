@@ -10,6 +10,7 @@ export default function Footer() {
         backdrop-blur-xl
       "
     >
+
       <div
         className="
           max-w-7xl
@@ -18,6 +19,7 @@ export default function Footer() {
           py-14
         "
       >
+
         <div
           className="
             grid
@@ -25,33 +27,55 @@ export default function Footer() {
             gap-10
           "
         >
+
+
           {/* Brand */}
+
           <div>
 
-            <h3
-              className="
-                text-2xl
-                font-black
-                text-white
-              "
-            >
-              MockMate
-              <span className="text-pink-400">
-                AI
-              </span>
-            </h3>
+            <div className="flex items-center gap-3">
+
+              <img
+                src="/logo.png"
+                alt="MockMate Logo"
+                className="
+                  w-10
+                  h-10
+                  object-contain
+                "
+              />
+
+
+              <h3
+                className="
+                  text-2xl
+                  font-black
+                  text-white
+                "
+              >
+                MockMate
+                <span className="text-pink-400">
+                  AI
+                </span>
+              </h3>
+
+            </div>
+
+
 
             <p
               className="
-                mt-4
+                mt-5
                 max-w-sm
                 text-gray-400
                 leading-relaxed
               "
             >
-              Practice realistic interviews, receive AI-powered feedback,
-              and build confidence before your next opportunity.
+              AI-powered interview preparation platform designed to help
+              students and professionals practice smarter, improve faster,
+              and perform with confidence.
             </p>
+
 
           </div>
 
@@ -59,7 +83,9 @@ export default function Footer() {
 
 
 
-          {/* Quick Links */}
+
+
+          {/* Navigation */}
 
           <div>
 
@@ -67,11 +93,12 @@ export default function Footer() {
               className="
                 font-semibold
                 text-white
-                mb-4
+                mb-5
               "
             >
-              Quick Links
+              Explore
             </h4>
+
 
             <div
               className="
@@ -82,18 +109,53 @@ export default function Footer() {
                 text-gray-400
               "
             >
-              <a href="#features" className="hover:text-pink-400 transition">
+
+              <a
+                href="#features"
+                className="
+                  hover:text-pink-400
+                  transition
+                "
+              >
                 Features
               </a>
 
-              <a href="#how-it-works" className="hover:text-pink-400 transition">
+
+              <a
+                href="#how-it-works"
+                className="
+                  hover:text-pink-400
+                  transition
+                "
+              >
                 How It Works
               </a>
 
-              <a href="#why" className="hover:text-pink-400 transition">
+
+              <a
+                href="#why"
+                className="
+                  hover:text-pink-400
+                  transition
+                "
+              >
                 Why MockMate
               </a>
+
+
+              <a
+                href="#preview"
+                className="
+                  hover:text-pink-400
+                  transition
+                "
+              >
+                Experience
+              </a>
+
+
             </div>
+
 
           </div>
 
@@ -102,53 +164,45 @@ export default function Footer() {
 
 
 
-          {/* Creator */}
+
+
+
+          {/* Project */}
 
           <div>
+
 
             <h4
               className="
                 font-semibold
                 text-white
-                mb-4
+                mb-5
               "
             >
-              Creator
+              About
             </h4>
 
-            <div className="space-y-3">
 
-              <div
-                className="
-                  inline-flex
-                  items-center
-                  rounded-full
-                  px-3
-                  py-1.5
-                  bg-pink-500/10
-                  border
-                  border-pink-500/20
-                  text-pink-400
-                  text-sm
-                "
-              >
-                Designed & Developed by Sharmin Sayed
-              </div>
 
-              <p
-                className="
-                  text-sm
-                  text-gray-400
-                "
-              >
-                sharmins0206@email.com
-              </p>
+            <p
+              className="
+                text-sm
+                text-gray-400
+                leading-relaxed
+              "
+            >
+              Built to simulate realistic interview environments with
+              AI-driven feedback, performance insights, and personalized
+              improvement tracking.
+            </p>
 
-            </div>
 
           </div>
 
+
         </div>
+
+
 
 
 
@@ -164,13 +218,12 @@ export default function Footer() {
             border-t
             border-white/10
             flex
-            flex-col
-            md:flex-row
             items-center
-            justify-between
-            gap-4
+            justify-center
           "
         >
+
+
           <p
             className="
               text-sm
@@ -180,18 +233,14 @@ export default function Footer() {
             © {new Date().getFullYear()} MockMate AI. All rights reserved.
           </p>
 
-          <p
-            className="
-              text-sm
-              text-gray-500
-            "
-          >
-            Crafted with ❤️ for students and job seekers.
-          </p>
+
 
         </div>
 
+
       </div>
+
+
     </footer>
   );
 }

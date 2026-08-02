@@ -75,8 +75,6 @@ export default function Navbar() {
 
 
 
-
-
           {/* BRAND */}
 
           <button
@@ -84,6 +82,9 @@ export default function Navbar() {
             onClick={() => router.push("/")}
 
             className="
+              flex
+              items-center
+              gap-2
               text-xl
               font-black
               tracking-tight
@@ -94,22 +95,33 @@ export default function Navbar() {
 
           >
 
-            MockMate
-
-            <span
+            <img
+              src="/logo.png"
+              alt="MockMate Logo"
               className="
-                text-pink-400
+                w-8
+                h-8
+                object-contain
               "
-            >
-              AI
+            />
+
+
+            <span>
+
+              MockMate
+
+              <span
+                className="
+                  text-pink-400
+                "
+              >
+                AI
+              </span>
+
             </span>
 
 
           </button>
-
-
-
-
 
 
 
@@ -132,18 +144,13 @@ export default function Navbar() {
 
 
             <button
-
               onClick={() => scrollTo("features")}
-
               className="
                 hover:text-pink-400
                 transition
               "
-
             >
-
               Features
-
             </button>
 
 
@@ -151,18 +158,13 @@ export default function Navbar() {
 
 
             <button
-
               onClick={() => scrollTo("how-it-works")}
-
               className="
                 hover:text-pink-400
                 transition
               "
-
             >
-
               How It Works
-
             </button>
 
 
@@ -170,18 +172,13 @@ export default function Navbar() {
 
 
             <button
-
               onClick={() => scrollTo("why")}
-
               className="
                 hover:text-pink-400
                 transition
               "
-
             >
-
               Why MockMate
-
             </button>
 
 
@@ -189,27 +186,18 @@ export default function Navbar() {
 
 
             <button
-
               onClick={() => scrollTo("preview")}
-
               className="
                 hover:text-pink-400
                 transition
               "
-
             >
-
               Experience
-
             </button>
 
 
 
           </div>
-
-
-
-
 
 
 
@@ -231,9 +219,7 @@ export default function Navbar() {
 
 
             <button
-
               onClick={() => router.push("/login")}
-
               className="
                 hidden
                 sm:block
@@ -248,23 +234,16 @@ export default function Navbar() {
                 hover:bg-white/10
                 transition
               "
-
             >
-
               Login
-
             </button>
 
 
 
 
 
-
-
             <button
-
               onClick={() => router.push("/register")}
-
               className="
                 px-5
                 py-2.5
@@ -280,11 +259,8 @@ export default function Navbar() {
                 hover:scale-105
                 transition
               "
-
             >
-
               Get Started
-
             </button>
 
 
