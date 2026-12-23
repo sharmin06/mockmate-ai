@@ -162,8 +162,6 @@ px-6
 
       </section>
 
-
-
       <Footer />
 
 
