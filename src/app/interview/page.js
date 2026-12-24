@@ -106,6 +106,7 @@ export default function InterviewPage() {
       setScreen("interview");
     } catch (err) {
       console.error("Interview generation error:", err);
+
       setError(
         err.message || "Something went wrong. Please try again."
       );
@@ -227,13 +228,13 @@ export default function InterviewPage() {
                 value={role}
                 onChange={(e) => setRole(e.target.value)}
                 disabled={loadingInterview}
-                className="w-full bg-black/30 border border-white/10 rounded-xl p-4 outline-none focus:border-pink-500"
+                className="w-full bg-[#181118] text-white border border-white/10 rounded-xl p-4 outline-none focus:border-pink-500"
               >
                 {roles.map((r) => (
                   <option
                     key={r}
                     value={r}
-                    className="text-black"
+                    className="bg-[#181118] text-white"
                   >
                     {r}
                   </option>
@@ -250,17 +251,26 @@ export default function InterviewPage() {
                 value={difficulty}
                 onChange={(e) => setDifficulty(e.target.value)}
                 disabled={loadingInterview}
-                className="w-full bg-black/30 border border-white/10 rounded-xl p-4 outline-none focus:border-pink-500"
+                className="w-full bg-[#181118] text-white border border-white/10 rounded-xl p-4 outline-none focus:border-pink-500"
               >
-                <option value="Easy" className="text-black">
+                <option
+                  value="Easy"
+                  className="bg-[#181118] text-white"
+                >
                   Easy
                 </option>
 
-                <option value="Medium" className="text-black">
+                <option
+                  value="Medium"
+                  className="bg-[#181118] text-white"
+                >
                   Medium
                 </option>
 
-                <option value="Hard" className="text-black">
+                <option
+                  value="Hard"
+                  className="bg-[#181118] text-white"
+                >
                   Hard
                 </option>
               </select>
@@ -287,7 +297,7 @@ export default function InterviewPage() {
 
             {loadingInterview && (
               <p className="text-center text-sm text-gray-400">
-                Gemini is preparing your interview. Please wait.
+                Preparing your interview questions... Please wait.
               </p>
             )}
           </div>

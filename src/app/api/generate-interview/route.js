@@ -1,12 +1,11 @@
+
 import { GoogleGenAI } from "@google/genai";
 import { NextResponse } from "next/server";
 import { getUserFromRequest } from "@/lib/auth";
 
-
 const ai = new GoogleGenAI({
   apiKey: process.env.GEMINI_API_KEY,
 });
-
 
 const ALLOWED_ROLES = [
   "Software Engineer",
@@ -28,101 +27,74 @@ const ALLOWED_ROLES = [
   "UI/UX Designer",
 ];
 
-
 const ALLOWED_DIFFICULTY = [
   "Easy",
   "Medium",
   "Hard",
 ];
 
-
-
 export async function POST(req) {
-
   // Authentication check
-
   const user = getUserFromRequest(req);
 
-
   if (!user) {
-
     return NextResponse.json(
       {
-        success:false,
-        message:"Unauthorized",
+        success: false,
+        message: "Unauthorized",
       },
       {
-        status:401,
+        status: 401,
       }
     );
-
   }
 
-
-
   try {
-
-
     const body = await req.json();
-
 
     const role = body.role?.trim();
     const difficulty = body.difficulty?.trim();
 
-
-
+    // Validate required fields
     if (!role || !difficulty) {
-
       return NextResponse.json(
         {
-          success:false,
-          message:"Role and difficulty are required.",
+          success: false,
+          message: "Role and difficulty are required.",
         },
         {
-          status:400,
+          status: 400,
         }
       );
-
     }
 
-
-
-
+    // Validate role
     if (!ALLOWED_ROLES.includes(role)) {
-
       return NextResponse.json(
         {
-          success:false,
-          message:"Invalid role selected.",
+          success: false,
+          message: "Invalid role selected.",
         },
         {
-          status:400,
+          status: 400,
         }
       );
-
     }
 
-
-
-
+    // Validate difficulty
     if (!ALLOWED_DIFFICULTY.includes(difficulty)) {
-
       return NextResponse.json(
         {
-          success:false,
-          message:"Invalid difficulty selected.",
+          success: false,
+          message: "Invalid difficulty selected.",
         },
         {
-          status:400,
+          status: 400,
         }
       );
-
     }
 
-
-
-
-
+    // Interview generation prompt
     const prompt = `
 
 You are a senior technical interviewer at a top software company.
@@ -134,7 +106,6 @@ ${role}
 
 Difficulty:
 ${difficulty}
-
 
 INTERVIEW STRUCTURE
 
@@ -162,7 +133,6 @@ Question 9
 Question 10
 - Advanced discussion or system thinking
 
-
 IMPORTANT RULES
 
 - Cover different topics.
@@ -175,156 +145,149 @@ IMPORTANT RULES
 - Do NOT number the questions.
 - Return ONLY valid JSON.
 
-
 Return this format:
 
 {
- "questions":[
-   {
-    "id":1,
-    "question":"..."
-   }
- ]
+  "questions": [
+    {
+      "id": 1,
+      "question": "..."
+    }
+  ]
 }
 
 `;
 
+    // Generate interview with retries for temporary errors
+    let response;
+    const maxAttempts = 3;
 
+    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+      try {
+        response = await ai.models.generateContent({
+          model: "gemini-3.5-flash-lite",
+          contents: prompt,
+        });
 
+        break;
+      } catch (error) {
+        const status = Number(
+          error?.status ?? error?.code
+        );
 
+        const temporaryError = [
+          429,
+          500,
+          502,
+          503,
+          504,
+        ].includes(status);
 
-    const response = await ai.models.generateContent({
+        // Do not retry permanent errors
+        if (!temporaryError || attempt === maxAttempts) {
+          throw error;
+        }
 
-     model: "gemini-3.5-flash-lite",
+        console.log(
+          `Interview generation attempt ${attempt} failed. Retrying...`
+        );
 
-      contents:prompt,
+        // Wait 1 second, then 2 seconds
+        await new Promise((resolve) =>
+          setTimeout(resolve, attempt * 1000)
+        );
+      }
+    }
 
-    });
-
-
-
-
-
+    // Read AI response
     let text = response.text?.trim();
 
-
-
     if (!text) {
-
-      throw new Error(
-        "Empty AI response"
-      );
-
+      throw new Error("Empty AI response");
     }
-
-
-
 
     // Remove markdown wrappers
-
     text = text
-      .replace(/```json/g,"")
-      .replace(/```/g,"")
+      .replace(/```json/gi, "")
+      .replace(/```/g, "")
       .trim();
 
-
-
-
-
+    // Parse JSON response
     let parsed;
 
-
     try {
-
       parsed = JSON.parse(text);
-
     } catch {
-
-      throw new Error(
-        "AI returned invalid JSON"
-      );
-
+      throw new Error("AI returned invalid JSON");
     }
 
-
-
-
-
+    // Validate interview structure
     if (
-
       !parsed.questions ||
-
       !Array.isArray(parsed.questions) ||
-
       parsed.questions.length !== 10
-
     ) {
-
-      throw new Error(
-        "Invalid interview structure"
-      );
-
+      throw new Error("Invalid interview structure");
     }
 
-
-
-
-    const validQuestions =
-      parsed.questions.every(
-        (item)=>
-          typeof item.id === "number" &&
-          typeof item.question === "string" &&
-          item.question.trim().length > 0
-      );
-
-
+    // Validate individual questions
+    const validQuestions = parsed.questions.every(
+      (item) =>
+        typeof item.id === "number" &&
+        typeof item.question === "string" &&
+        item.question.trim().length > 0
+    );
 
     if (!validQuestions) {
-
-      throw new Error(
-        "Invalid question data"
-      );
-
+      throw new Error("Invalid question data");
     }
 
-
-
-
-
+    // Return generated questions
     return NextResponse.json({
-
-      success:true,
-
-      questions:parsed.questions,
-
+      success: true,
+      questions: parsed.questions,
     });
 
-
-
-
-  } catch(error) {
-
-
+  } catch (error) {
     console.error(
       "Generate Interview Error:",
       error
     );
 
-
-
-    return NextResponse.json(
-
-      {
-        success:false,
-        message:"Failed to generate interview.",
-      },
-
-      {
-        status:500,
-      }
-
+    const status = Number(
+      error?.status ?? error?.code
     );
 
-  }
+    const temporaryError = [
+      429,
+      500,
+      502,
+      503,
+      504,
+    ].includes(status);
 
+    // Friendly response for temporary provider errors
+    if (temporaryError) {
+      return NextResponse.json(
+        {
+          success: false,
+          message:
+            "The interview service is temporarily busy. Please try again in a moment.",
+        },
+        {
+          status: 503,
+        }
+      );
+    }
+
+    return NextResponse.json(
+      {
+        success: false,
+        message: "Failed to generate interview.",
+      },
+      {
+        status: 500,
+      }
+    );
+  }
 }
