@@ -3,7 +3,9 @@
 </p>
 
 <h1 align="center">MockMate AI</h1>
-
+<p align="center">
+  <a href="https://mockmate-ai-bay.vercel.app/"><strong>🚀 View Live Demo</strong></a>
+</p>
 <p align="center">
   AI-Powered Mock Interview Platform
 </p>
@@ -13,12 +15,12 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/React.js-blue?style=for-the-badge&logo=react" />
-  <img src="https://img.shields.io/badge/Node.js-green?style=for-the-badge&logo=node.js" />
-  <img src="https://img.shields.io/badge/Express.js-black?style=for-the-badge&logo=express" />
-  <img src="https://img.shields.io/badge/MongoDB-darkgreen?style=for-the-badge&logo=mongodb" />
+  <img src="https://img.shields.io/badge/Next.js-black?style=for-the-badge&logo=next.js" />
+  <img src="https://img.shields.io/badge/React-blue?style=for-the-badge&logo=react" />
+  <img src="https://img.shields.io/badge/MySQL-orange?style=for-the-badge&logo=mysql" />
+  <img src="https://img.shields.io/badge/Gemini%20API-blue?style=for-the-badge&logo=googlegemini" />
   <img src="https://img.shields.io/badge/AI%20APIs-powered-purple?style=for-the-badge" />
-  <img src="https://img.shields.io/badge/Deployment-Coming%20Soon-black?style=for-the-badge&logo=vercel" />
+  <img src="https://img.shields.io/badge/Deployment-Live-brightgreen?style=for-the-badge&logo=vercel" />
 </p>
 
 
@@ -173,9 +175,9 @@ Get detailed performance analysis and actionable improvement suggestions.
 
 # 🌐 Deployment
 
-The project is fully developed and currently being prepared for deployment.
+The application is deployed on Vercel, with the database hosted on TiDB Cloud.
 
-Live application link will be added after deployment.
+🔗 Live Demo: YOUR_LIVE_LINK
 
 ---
 
@@ -184,6 +186,7 @@ Live application link will be added after deployment.
 
 ## Frontend
 
+- Next.js
 - React.js
 - Tailwind CSS
 - Recharts
@@ -192,18 +195,21 @@ Live application link will be added after deployment.
 
 ## Backend
 
+- Next.js API Routes
 - Node.js
-- Express.js
+- JWT Authentication
+- bcrypt.js
 
 
 ## Database
 
-- MongoDB
+- MySQL (XAMPP locally)
+- TiDB Cloud (production)
 
 
 ## AI Integration
 
-- AI APIs for:
+- Google Gemini API for:
   - Interview question generation
   - Response analysis
   - Personalized feedback
@@ -224,11 +230,10 @@ Live application link will be added after deployment.
 MockMate-AI
 
 │
-├── frontend/
-│
-├── backend/
-│
-├── components/
+├── src/
+│   ├── app/          # Pages and API routes
+│   ├── components/
+│   └── lib/          # Database and auth helpers
 │
 ├── public/
 │   └── logo.png
@@ -249,7 +254,8 @@ Make sure you have:
 
 - Node.js installed
 - npm installed
-- MongoDB setup
+- MySQL (for example, through XAMPP), with the `users` and `interviews` tables created
+- A Gemini API key
 
 
 ## Installation
@@ -258,7 +264,7 @@ Make sure you have:
 Clone the repository:
 
 ```bash
-git clone https://github.com/your-username/mockmate-ai.git
+git clone https://github.com/sharmin06/mockmate-ai.git
 ```
 
 
@@ -273,6 +279,18 @@ Install dependencies:
 
 ```bash
 npm install
+```
+
+
+Create a `.env.local` file:
+
+```
+DB_HOST=localhost
+DB_USER=root
+DB_PASSWORD=
+DB_NAME=your_database_name
+JWT_SECRET=your_secret
+GEMINI_API_KEY=your_key
 ```
 
 
@@ -346,7 +364,7 @@ MockMate AI is an independently developed full-stack project.
 - Job seekers improving interview confidence and communication skills
 
 
-**Status:** Completed (Deployment Pending)
+**Status:** Completed and Deployed
 
 
 ---
