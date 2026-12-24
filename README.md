@@ -177,7 +177,7 @@ Get detailed performance analysis and actionable improvement suggestions.
 
 The application is deployed on Vercel, with the database hosted on TiDB Cloud.
 
-🔗 Live Demo: YOUR_LIVE_LINK
+🔗 Live Demo: https://mockmate-ai-bay.vercel.app/
 
 ---
 
